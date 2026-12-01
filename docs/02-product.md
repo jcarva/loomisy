@@ -7,7 +7,7 @@ Loomisy teaches people to draw **human heads** with the **Loomis method**: start
 ## 2.2 Core flow
 
 1. **Pick a photo** (camera or gallery). The app checks it has one clear face at a supported angle (P-02).
-2. **Rate the complexity.** Head turn, tilt and detail give the drawing a base value in points (P-05).
+2. **Rate the complexity.** The head's turn, tilt and sideways lean give the drawing its base points (P-05). The rating is computed from the fitted construction of step 3 (see [domain-complexity.md](specs/domain-complexity.md)).
 3. **Generate the Loomis sketch.** On-device face landmarks give the head's position and angle; the app fits the Loomis construction to them and draws it (P-16).
 4. **Choose the number of steps** (3–10, default 6, P-04). The app merges or splits the natural Loomis stages to match.
 5. **Draw each step** on paper and photograph it. The app straightens the photo, keeps the pencil lines, lines them up with the step's target, and scores the **new** lines from 0 to 100 %, with a short explanation (for example "brow line too high").
