@@ -1,6 +1,6 @@
 # Loomisy: documentation index
 
-> Status (2026-11-30): **steps 1–2 done** (docs; harness ported, 112 tests green). Next: step 3, repo setup.
+> Status (2026-12-01): **steps 1–3 done** (docs; harness ported, 112 tests green; repo published with branch protection). Next: step 4, specs.
 
 Loomisy is an Expo app that teaches people to draw heads with the Loomis method, one step at a time, with points, levels and streaks. This one public repo holds the app **and** the harness that drives its development.
 
@@ -20,7 +20,7 @@ Coming: `specs/` (one file per area), `backlog/` (one file per item), `cycles/` 
 |---|---|---|
 | **1 Docs** ✅ | `CLAUDE.md`, context, product, ADRs 0001–0005 | User has read and accepted them |
 | **2 Harness port** ✅ | `.claude/`, `harness/`, `config/`, `.github/workflows/harness.yml` adapted from ai_builder, with tests | `npm run harness:check` green; every rule ID has blocked and allowed tests |
-| **3 Repo setup** | `setup-repo` (init, identity, signing, hooks path), first signed commit, GitHub repo `jcarva/loomisy`, `harness` label, branch protection with the `harness` and `pr-check` checks | A test commit is blocked when unsigned or carrying a trailer, allowed when clean; CI green on `main` |
+| **3 Repo setup** ✅ | `setup-repo` (init, identity, signing, hooks path), first signed commit, GitHub repo `jcarva/loomisy`, `harness` label, branch protection with the `harness` and `pr-check` checks | A test commit is blocked when unsigned or carrying a trailer, allowed when clean; CI green on `main` |
 | **4 Specs** | `/spec` for each area (see [02-product.md §6](02-product.md#6-spec-areas)) | User approves each spec |
 | **5 Backlog + first cycle** | `/backlog`; LM-001 "create the app" through `/run-cycle` | First PR merged with CI green |
 
