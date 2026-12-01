@@ -9,6 +9,6 @@ One file per area. Each spec is approved by the user, section by section where u
 | [domain-complexity.md](domain-complexity.md) | Complexity factors and base points | **approved 2026-12-01** |
 | `domain-evaluation.md` | Photo clean-up, alignment, line matching, score, pass mark | not started |
 | `capture.md` | Camera and gallery, paper detection, permissions, storage | not started |
-| `gamification.md` | Points, multipliers, levels, streak rules | not started |
+| [gamification.md](gamification.md) | Points, multipliers, levels, streak rules | **approved 2026-12-01** |
 | `privacy.md` | What stays on the phone, deletion, store labels, age rating | not started |
 | `design-system.md` | Tokens, typography, components, style proposals | not started |
