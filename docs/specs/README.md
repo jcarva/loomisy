@@ -8,7 +8,7 @@ One file per area. Each spec is approved by the user, section by section where u
 | [domain-construction.md](domain-construction.md) | The Loomis construction: inputs, model, stages, steps, output | **approved 2026-12-01** |
 | [domain-complexity.md](domain-complexity.md) | Complexity factors and base points | **approved 2026-12-01** |
 | [domain-evaluation.md](domain-evaluation.md) | Photo clean-up, alignment, line matching, score, pass mark | **approved 2026-12-01** |
-| `capture.md` | Camera and gallery, paper detection, permissions, storage | not started |
+| [capture.md](capture.md) | Camera and gallery, paper detection, permissions, storage | **approved 2026-12-01** |
 | [gamification.md](gamification.md) | Points, multipliers, levels, streak rules | **approved 2026-12-01** |
 | `privacy.md` | What stays on the phone, deletion, store labels, age rating | not started |
 | `design-system.md` | Tokens, typography, components, style proposals | not started |
