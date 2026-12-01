@@ -1,6 +1,6 @@
 # Spec: gamification (points, step multiplier, levels, daily streak)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review before approval.
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review before approval. Amended 2026-12-01 (restart and one-transaction rules, approved with capture.md).
 
 Related: [02-product.md](../02-product.md) (§2.2, P-03, P-04, P-05, P-06, P-07, P-09, P-10), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; R-CX-1, R-CX-10, R-CX-11, R-CX-13, CQ-10), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-STEP-1), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07, C-08, C-10 in [01-context.md](../01-context.md).
 
@@ -100,21 +100,23 @@ Final points per N for the edges of each tier. Base points per tier follow from 
 
 **R-GM-7. Promised points.** When the user confirms N and the drawing starts, the app computes `finalPoints` and stores with the drawing record: `N`, `multPct` (= `MULT_PCT[N]`), `points` and `gamificationVersion`. The award (R-GM-9) uses the stored `points`, never a fresh computation. *Why:* the points shown when choosing N are the points the user gets, even if the app is updated with new constants before the drawing is finished (same reasoning as complexity CQ-10).
 
-**R-GM-8. N is locked.** N cannot change once the drawing has started (GQ-2). To use another N, the user starts a new drawing (the photo can be reused).
+**R-GM-8. N is locked; restart on a new sheet.** N cannot change once the drawing has started (GQ-2). To use another N, the user starts a new drawing (the photo can be reused).
+
+An unfinished drawing can be **started again on a new sheet** (evaluation R-EV-67, capture R-CP-34; GQ-13). Restart keeps the `drawingId`, `N`, `multPct`, `points` and `gamificationVersion`, and clears the step passes and their pass dates on the drawing record. It changes nothing in the gamification state: streak days already counted stay, and there is no award to undo because the drawing is unfinished. A finished drawing cannot be restarted.
 
 ## 5. Awarding points
 
-**R-GM-9. When.** Points are awarded only when a drawing is **finished**: every step of its N steps has passed (70 % mark, product §2.2). Passing a single step earns no points on its own. The award adds an entry `{ points, finishedOn, gamificationVersion, N }` under the `drawingId`; `points` is the stored promised value (R-GM-7) and `finishedOn` is the date of the final pass (R-GM-26). The award holds no `basePoints` (GQ-12).
+**R-GM-9. When.** Points are awarded only when a drawing is **finished**: every step of its N steps has passed **on the drawing's current sheet** (70 % mark, product §2.2; restart, R-GM-8). Passing a single step earns no points on its own. The award adds an entry `{ points, finishedOn, gamificationVersion, N }` under the `drawingId`; `points` is the stored promised value (R-GM-7) and `finishedOn` is the date of the final pass on that sheet (R-GM-26). The award holds no `basePoints` (GQ-12).
 
-**R-GM-10. Exactly once, atomically.** The award is keyed by `drawingId`. Awarding a drawing that already has an award returns `awarded: false` and leaves the state unchanged. The award and its streak update are one new state object, written to storage in one atomic write, so a crash cannot award twice or apply half the update.
+**R-GM-10. Exactly once, atomically.** The award is keyed by `drawingId`. Awarding a drawing that already has an award returns `awarded: false` and leaves the state unchanged. The award and its streak update are one new state object, written to storage in one atomic write, so a crash cannot award twice or apply half the update. The drawing records and the gamification state are stored in **one database**, and a step's result, its streak update and, for the finishing pass, its award are written in **one transaction** (capture R-CP-25, R-CP-36).
 
 **R-GM-11. The finishing pass.** The pass of a drawing's last step goes only through `awardDrawing`, which applies the streak activity for `finishedOn` itself. It is never also sent through `recordStepPass`, so the streak is applied once. If `finishedOn` is earlier than `lastActiveDate`, the points are still awarded; only the streak follows its own rule for an earlier date (R-GM-29).
 
-**R-GM-12. Reconciliation.** The drawing record (`capture.md`) and the gamification state are separate writes, so a crash can leave a finished drawing without an award. On every app start, `reconcileAwards(state, finishedDrawings)` awards every finished drawing that has no award entry, with its stored `points` and `finishedOn`, in order of `finishedOn` then `drawingId`. It is idempotent per `drawingId`. During reconciliation the streak treats any date earlier than `lastActiveDate` as ignored (never as a clock fix, GQ-7), because the date is in the past by design.
+**R-GM-12. Reconciliation.** Normally the finishing pass and its award are one transaction (R-GM-10). Reconciliation remains a safety net, and it is the award path for finishing passes recovered at app start (capture R-CP-27), which are recorded without an award. On every app start, `reconcileAwards(state, finishedDrawings)` awards every finished drawing that has no award entry, with its stored `points` and `finishedOn`, in order of `finishedOn` then `drawingId`. It is idempotent per `drawingId`. During reconciliation the streak treats any date earlier than `lastActiveDate` as ignored (never as a clock fix, GQ-7), because the date is in the past by design.
 
 **R-GM-13. Retries (P-03).** The number of failed attempts on any step does not change the points. Neither does the match percentage: a pass is a pass. Retry counts are kept on the drawing record for statistics, not read here.
 
-**R-GM-14. Abandoned drawings.** A drawing that is started but not finished earns nothing. It never expires in this spec: if it is finished later, on any day, it earns its stored points then (GQ-11). Whether unfinished drawings are kept, and for how long, is `capture.md`.
+**R-GM-14. Abandoned drawings.** A drawing that is started but not finished earns nothing. It never expires in this spec: if it is finished later, on any day, it earns its stored points then (GQ-11). Whether unfinished drawings are kept, and for how long, is `capture.md`. Restarting a drawing (R-GM-8) does not make it abandoned; it is finished when every step passes on the new sheet.
 
 **R-GM-15. Deleted drawings.** Deleting a finished drawing keeps its award: total points, level and streak do not change (GQ-9). The award entry holds no photo, landmark, construction or rating data (R-GM-9). Deleting an unfinished drawing has no effect on gamification.
 
@@ -173,7 +175,7 @@ The first level-up: level 2 needs 20 points, which a first drawing reaches only 
 
 ### 7.2 What counts
 
-**R-GM-28. Qualifying activity.** A day counts for the streak when the user **passes at least one step** of any drawing on that date (GQ-5). Failed attempts, opening the app or browsing do not count. Finishing a drawing always counts, because its last step passed (R-GM-11).
+**R-GM-28. Qualifying activity.** A day counts for the streak when the user **passes at least one step** of any drawing on that date (GQ-5). Failed attempts, opening the app or browsing do not count. Finishing a drawing always counts, because its last step passed (R-GM-11). A step passed again after a restart (R-GM-8) is a new pass on that date and counts like any other; passes made before the restart keep the days they already counted.
 
 ### 7.3 The streak rule
 
@@ -190,7 +192,7 @@ State: `{ current, longest, lastActiveDate }`, with `lastActiveDate` null and `c
 | gap = −1 (time zone moved back, for example flying west) | unchanged | unchanged | unchanged | `ignored` |
 | gap ≤ −2 (the clock was put back, most often to fix a wrong forward clock) | unchanged | unchanged | date | `reanchored` (GQ-7) |
 
-During reconciliation (R-GM-12) the last row is always `ignored`. A missed day resets the streak to 1 at the next activity; there is no protected or rest day in v1 (GQ-6). `longest` never decreases. `recordStepPass` and `awardDrawing` pass `change` on to the caller.
+During reconciliation (R-GM-12) the last row is always `ignored`. The same holds for `recordStepPass` called with the option `reconciling: true`: a date earlier than `lastActiveDate` is always `ignored`. Capture uses it for step passes recovered at app start (capture R-CP-27). A missed day resets the streak to 1 at the next activity; there is no protected or rest day in v1 (GQ-6). `longest` never decreases. `recordStepPass` and `awardDrawing` pass `change` on to the caller.
 
 **R-GM-30. View.** `viewStreak(streak, today)` gives what the UI shows today, without changing the state:
 
@@ -268,7 +270,7 @@ The app has no server and makes no network call (C-07, P-07), so it cannot know 
 | `localDateOf(epochMs, utcOffsetMinutes)` | `YYYY-MM-DD` (R-GM-24) |
 | `applyStreakActivity(streak, date)` | `{ streak, change }` (R-GM-29) |
 | `viewStreak(streak, today)` | `{ current, longest, activeToday: true \| false \| 'unknown' }` (R-GM-30) |
-| `recordStepPass(state, date)` | `{ state, change }`, for passes that do not finish a drawing |
+| `recordStepPass(state, date, options?)` | `{ state, change }`, for passes that do not finish a drawing; `options.reconciling` (default false) applies the reconciliation rule of R-GM-29 |
 | `awardDrawing(state, { drawingId, points, N, gamificationVersion, finishedOn })` | `{ state, awarded, levelBefore, levelAfter, change }`; `change` is null when `awarded` is false (R-GM-10, R-GM-11) |
 | `reconcileAwards(state, finishedDrawings)` | `{ state, awardedIds }` (R-GM-12) |
 | `loadState(raw)` | state or `'invalid'` (R-GM-32) |
@@ -320,9 +322,10 @@ The app has no server and makes no network call (C-07, P-07), so it cannot know 
 | `drawingId`, unique for the install, never reused (R-GM-3) | awards, reconciliation |
 | rating `{ version, score, tier, basePoints, reasons }` | R-CX-1; `basePoints` feeds `finalPoints` |
 | `N`, `multPct`, `points`, `gamificationVersion`, set when the drawing starts | R-GM-7, R-GM-8 |
-| per step: passed flag and pass date (local submit date of the passing attempt) | R-GM-26, R-GM-28 |
+| per step, on the current sheet: passed flag and pass date (local submit date of the passing attempt) | R-GM-26, R-GM-28 |
+| `sheet` and the restart list (capture R-CP-29) | R-GM-8 |
 | for a pending attempt: its local submit date | R-GM-26 |
-| retry counts per step | P-03 statistics |
+| retry counts per step, over all sheets | P-03 statistics |
 | finished flag and `finishedOn` (the R-GM-26 date of the final pass, not the date the award was written) | R-GM-9, R-GM-12 |
 
 **Also for `capture.md`:** make the drawing IDs (R-GM-3); give `reconcileAwards` the list of finished drawings at app start (R-GM-12); keep N fixed after start (R-GM-8); decide whether unfinished drawings are kept (GQ-11).
@@ -366,6 +369,8 @@ Domain tests call the functions directly with integers, instants and date string
 | AC-GM-29 | On a phone: total 110, a drawing worth 21 is finished | the finish screen | "+21 points", the breakdown, "Level 4" with the level-up line, "11 / 80 points to level 5" |
 | AC-GM-30 | On a phone (clock set by hand): streak states of R-GM-30 with gap 0, 1, ≥ 2 (longest > 0) and < 0 | home screen | The done line, the not-yet line, the start-new line, and neither line, in that order; never a timer |
 | AC-GM-31 | The app config, `package.json` and the generated Android manifest | static check | No `expo-notifications` dependency and no `POST_NOTIFICATIONS` permission |
+| AC-GM-32 | A drawing with N = 6 and stored points 21; steps 1–3 passed on 2026-12-01 and 2026-12-02 (streak (2, 2, 2026-12-02)); restarted on 2026-12-02 | steps 1–6 pass on the new sheet, all submitted on 2026-12-03 | No award exists before the last pass; the award is 21 with `finishedOn` 2026-12-03 and N 6; the streak is (3, 3, 2026-12-03); `reconcileAwards` afterwards awards nothing |
+| AC-GM-33 | Streak (3, 5, 2026-12-05) | `recordStepPass` with date 2026-12-01 and `{ reconciling: true }`; and without the option | With the option: change `ignored`, state unchanged. Without: change `reanchored`, `lastActiveDate` 2026-12-01 (as G1 of AC-GM-16) |
 
 ### Worked point examples (AC-GM-2)
 
@@ -452,6 +457,7 @@ DST rules used: the EU switches on the last Sunday of March and October at 01:00
 | GQ-10 | Bonus points | **None** (R-GM-17) | P-05 defines points as base × multiplier only; bonuses add streak pressure. |
 | GQ-11 | Unfinished drawings expire for points? | **Never** (R-GM-14) | Whether unfinished drawings are kept at all is `capture.md`. |
 | GQ-12 | Keep `basePoints` in awards | **No** (R-GM-9) | It is face-derived (from the head's pose) and not needed once the points are fixed. |
+| GQ-13 | Restart on a new sheet (adopted from evaluation EQ-8, with capture.md) | **Keep `drawingId`, N and promised points; clear step passes; streak days stay** (R-GM-8). Result, streak and award in one transaction (R-GM-10) | A way out of sheets that can no longer be checked, without losing the promised points. |
 
 ## Sources
 

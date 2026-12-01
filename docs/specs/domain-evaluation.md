@@ -449,7 +449,7 @@ The result is JSON-serialisable and holds no page pixels.
 
 | ID | Requirement | Why |
 |---|---|---|
-| R-EV-55 | Deliver the **rectified page**: only the sheet of paper, perspective removed from its four edges and **snapped to the known paper size** (A4, Letter, A5, or a sketchbook size the user picks; or from camera intrinsics if capture can use them, EQ-16), as RGBA 8-bit sRGB, row-major, no padding. Long side **1600 px**; short side = round(1600 × short / long of the paper). The size is fixed at step 1 and stored in the reference; later photos of the drawing use the same paper and size. Corners are ordered top-left, top-right, bottom-right, bottom-left of the output. Pass the paper size `{ id, shortMm, longMm }`. | Uniform scale between photos (registration allows only ±5 %); physical sizes in messages |
+| R-EV-55 | Deliver the **rectified page**: only the sheet of paper, perspective removed from its four edges and **snapped to the known paper size** (A4, Letter, A5, or a sketchbook size the user picks; or from camera intrinsics if capture can use them, EQ-16), as RGBA 8-bit sRGB, row-major, no padding. Long side **1600 px**; short side = round(1600 × short / long of the paper). The size is fixed at step 1 and stored in the reference; later photos of the drawing use the same paper and size. Corners are ordered top-left, top-right, bottom-right, bottom-left of the output. Pass the paper size `{ id, shortMm, longMm }`. *Exception (user, 2026-12-01):* with the ML Kit document scanner (capture PQ-4), the scanner removes the perspective from the sheet's edges and capture only turns the page and re-scales it to the chosen paper size (capture R-CP-16, R-CP-20). | Uniform scale between photos (registration allows only ±5 %); physical sizes in messages |
 | R-EV-56 | The page is **upright as the user framed it** (EXIF orientation applied) and **not mirrored** | Step 1 has no earlier photo to fix orientation |
 | R-EV-57 | Rectify to the **same sheet edges** every time, so photos of one sheet register close to the previous transform | R-EV-17 |
 | R-EV-58 | Own and run before evaluation: page not found, several pages, page cut off, raw-photo blur and exposure, with their own messages | R-EV-36 |
@@ -458,7 +458,7 @@ The result is JSON-serialisable and holds no page pixels.
 | R-EV-61 | Store each attempt's `{ status, reason?, score?, displayScore?, passed?, version }` with its submit date (gamification R-GM-26); count retries from **scored** attempts only (EQ-12) | P-03 statistics |
 | R-EV-62 | Keep the rectified page of a **pending** attempt only until its result is recorded (so a crash can re-run the deterministic check), then delete it | R-GM-26, C-07 |
 | R-EV-63 | Tell the user before the first step photo: "Use plain white paper and a graphite pencil or dark pen; coloured pencils may not be seen. Avoid glare and keep the whole sheet in view." | §2, R-EV-8 |
-| R-EV-64 | Delete the raw camera file once the page is rectified; never save step photos to the gallery | C-07 |
+| R-EV-64 | Delete the raw camera file once the page is rectified; never save step photos to the gallery. *Exception (user, 2026-12-01):* with the ML Kit document scanner (capture PQ-4), the scanner's raw camera photo stays in Google Play services, outside the app's control; capture deletes every file it receives (capture R-CP-16, R-CP-45). | C-07 |
 | R-EV-65 | No network call carries a page, a reference or a result | C-07 |
 
 ### 15.2 On `product.md`, `design-system.md` and `privacy.md`
