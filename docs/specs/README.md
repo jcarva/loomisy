@@ -1,0 +1,14 @@
+# Specs: index
+
+One file per area. Each spec is approved by the user, section by section where useful (P-16). Areas come from [02-product.md §2.6](../02-product.md#26-spec-areas).
+
+| Spec | Covers | Status |
+|---|---|---|
+| `product.md` | Users, flow, screens, v1 scope | not started |
+| [domain-construction.md](domain-construction.md) | The Loomis construction: inputs, model, stages, steps, output | **approved 2026-12-01** |
+| `domain-complexity.md` | Complexity factors and base points | not started |
+| `domain-evaluation.md` | Photo clean-up, alignment, line matching, score, pass mark | not started |
+| `capture.md` | Camera and gallery, paper detection, permissions, storage | not started |
+| `gamification.md` | Points, multipliers, levels, streak rules | not started |
+| `privacy.md` | What stays on the phone, deletion, store labels, age rating | not started |
+| `design-system.md` | Tokens, typography, components, style proposals | not started |
