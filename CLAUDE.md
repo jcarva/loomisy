@@ -2,7 +2,7 @@
 
 This repository holds **two things in one public repo**: the **Loomisy app** (Expo / React Native) and the **harness** that drives its development (context, rules, agents, workflows, guardrails). You (the main session) are the **lead**. You orchestrate a team of role agents; you don't write app code yourself.
 
-> Status (2026-11-30): **step 2 done.** The harness is ported and its hooks are active ([ADR-0005](docs/adr/0005-harness-port-from-ai-builder.md)). The repo is not initialised yet (step 3), so the git hooks and the "main checkout is read-only" rule (W6) start applying once `main` is published.
+> Status (2026-12-01): **steps 1–3 done.** The harness is active and `main` is published and protected (checks `harness` and `pr-check`, signed commits, no direct pushes). Every change goes through a worktree and a PR. Next: step 4, specs.
 
 ## Layout
 
