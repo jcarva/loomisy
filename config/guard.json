@@ -1,0 +1,27 @@
+{
+  "$comment": "Guard patterns for Claude hooks, git hooks, gh-write and pr-check (ADR-0005). Case-insensitive regexes / globs. Keep them narrow; every change needs tests.",
+  "attribution": [
+    "^\\s*co-authored-by:",
+    "generated (?:with|by) \\[?claude",
+    "🤖",
+    "noreply@anthropic\\.com",
+    "claude\\.(?:ai|com)/(?:code|claude-code)"
+  ],
+  "secretFiles": [
+    "**/.env",
+    "**/.env.*",
+    "**/*.jks",
+    "**/*.keystore",
+    "**/*.p8",
+    "**/*.p12",
+    "**/*.pem",
+    "**/*.mobileprovision",
+    "**/google-services.json",
+    "**/GoogleService-Info.plist",
+    "**/credentials.json",
+    "**/service-account*.json"
+  ],
+  "secretFileExceptions": [
+    "**/.env.example"
+  ]
+}

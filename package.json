@@ -1,0 +1,11 @@
+{
+  "name": "loomisy",
+  "private": true,
+  "description": "Learn to draw heads with the Loomis method, one step at a time.",
+  "license": "MIT",
+  "scripts": {
+    "harness:test": "node --test harness/test/",
+    "harness:validate": "node harness/scripts/validate-config.mjs",
+    "harness:check": "npm run harness:test && npm run harness:validate"
+  }
+}

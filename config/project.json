@@ -1,0 +1,33 @@
+{
+  "project": {
+    "repo": "jcarva/loomisy",
+    "remote": "https://github.com/jcarva/loomisy.git",
+    "defaultBranch": "main",
+    "name": "Loomisy"
+  },
+  "worktreesDir": ".worktrees",
+  "protectedPaths": ["CLAUDE.md", ".claude/**", "harness/**", "config/**", ".github/**"],
+  "runtimePaths": [".claude/state/**", ".claude/settings.local.json"],
+  "harnessBranchPrefix": "harness/",
+  "harnessLabel": "harness",
+  "wipLimit": 3,
+  "maxFixRounds": 2,
+  "verifyCommand": "npm run verify",
+  "idPrefix": "LM",
+  "identity": {
+    "source": "git-global",
+    "allowedEmails": ["jaelsoncarvalhojr@gmail.com"]
+  },
+  "signing": {
+    "format": "ssh",
+    "publicKey": "~/.ssh/id_ed25519.pub",
+    "allowedSigners": "config/allowed_signers"
+  },
+  "bots": {
+    "logins": ["dependabot[bot]"],
+    "emails": ["noreply@github.com", "49699333+dependabot[bot]@users.noreply.github.com"]
+  },
+  "ghReads": {
+    "repos": ["actions/*", "expo/*"]
+  }
+}

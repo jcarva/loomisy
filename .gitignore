@@ -1,0 +1,39 @@
+# Worktrees driven by the harness, one per change (ADR-0004)
+/.worktrees/
+
+# Claude Code: personal overrides and runtime state (cycle state, sessions, PR drafts)
+.claude/settings.local.json
+.claude/state/
+
+# Secrets (C-09): env files, signing keys, service credentials
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials.json
+
+# Expo: native folders are generated (Continuous Native Generation, ADR-0002)
+/ios/
+/android/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Dependencies, builds, test output
+node_modules/
+coverage/
+*.tsbuildinfo
+
+# OS and editors
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
+.vscode/
+.idea/
