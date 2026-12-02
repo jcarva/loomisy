@@ -1,6 +1,6 @@
 # LM-009 — ADR: paper sizes and Letter regions
 
-- **Status:** todo
+- **Status:** in progress (#25)
 - **Type:** adr
 - **Size:** S
 - **Depends on:** —
