@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["jest", "node"]
+  },
+  "include": [
+    "test/**/*.ts",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+  "exclude": ["harness", ".worktrees", "node_modules", "dist", "android", "ios"]
+}

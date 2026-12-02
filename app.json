@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Loomisy",
+    "slug": "loomisy",
+    "version": "0.1.0",
+    "scheme": "loomisy",
+    "orientation": "portrait",
+    "platforms": ["android", "ios"],
+    "android": {
+      "package": "io.github.jcarva.loomisy",
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "io.github.jcarva.loomisy"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-dev-client",
+      ["expo-build-properties", { "android": { "minSdkVersion": 29 } }]
+    ]
+  }
+}

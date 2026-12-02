@@ -1,0 +1,15 @@
+harness/
+.claude/
+config/
+.github/
+docs/
+.worktrees/
+dist/
+.expo/
+android/
+ios/
+coverage/
+node_modules/
+CLAUDE.md
+package-lock.json
+*.md
