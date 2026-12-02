@@ -1,6 +1,6 @@
 # LM-001 — App scaffold and local verify
 
-- **Status:** todo
+- **Status:** in progress (#15)
 - **Type:** feature
 - **Size:** L
 - **Depends on:** —
