@@ -4,7 +4,7 @@ One file per area. Each spec is approved by the user, section by section where u
 
 | Spec | Covers | Status |
 |---|---|---|
-| `product.md` | Users, flow, screens, v1 scope | not started |
+| [product.md](product.md) | Users, flow, screens, v1 scope | **approved 2026-12-01** |
 | [domain-construction.md](domain-construction.md) | The Loomis construction: inputs, model, stages, steps, output | **approved 2026-12-01** |
 | [domain-complexity.md](domain-complexity.md) | Complexity factors and base points | **approved 2026-12-01** |
 | [domain-evaluation.md](domain-evaluation.md) | Photo clean-up, alignment, line matching, score, pass mark | **approved 2026-12-01** |

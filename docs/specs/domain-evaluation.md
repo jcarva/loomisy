@@ -1,6 +1,6 @@
 # Spec: domain-evaluation (checking a step from a photo of the paper drawing)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§20). Rules are final; numeric constants are provisional until the real-paper spike and calibration (§19). Revised twice after the architect's review before approval.
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§20). Rules are final; numeric constants are provisional until the real-paper spike and calibration (§19). Revised twice after the architect's review before approval. Amended 2026-12-01 (placement output for the result overlay, approved with product.md).
 
 Related: [02-product.md](../02-product.md) (§2.2 steps 5–6, §2.4, P-02, P-03, P-04, P-12), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-STEP-2, R-ST-5, R-OUT-1…10), [gamification.md](gamification.md) (approved 2026-12-01; R-GM-8, R-GM-9, R-GM-13, R-GM-26, R-GM-28), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01), [ADR-0002](../adr/0002-expo-managed-workflow.md), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07, C-08, C-09, C-12 in [01-context.md](../01-context.md). Camera, paper detection and storage belong to `capture.md` (not written yet); §15 lists what this spec needs from it and from other specs.
 
@@ -437,11 +437,16 @@ Invalid input (a page outside R-EV-55, a page size different from the reference'
     drewAhead: [ lineId ],
     explanation: [ { key, params } ],   // at most EXPLAIN_MAX findings, then notes
     warnings: [ 'ROOM' ],
+    placement: { C, R, phi, delta },    // the placement this attempt used (amended 2026-12-01)
     reference                           // the updated reference, to store if passed (R-EV-18)
   }
 ```
 
 The result is JSON-serialisable and holds no page pixels.
+
+*Placement (amended 2026-12-01, approved with `product.md`):* `placement` is the transform this attempt used for scoring: H_k as its centre `C` (page pixels), scale `R` (page pixels) and page rotation `phi` (degrees), and the head lean `delta` (degrees) applied to the targets, including the provisional δ of a step before the centre-line step (R-EV-16; 0 when no δ is fitted). It is an output for display only (the result overlay in `product.md`): it changes no score, and it is not part of the stored attempt (R-EV-61, capture R-CP-25).
+
+*`placeOnPage(placement, q)`* is a pure domain function exported with `evaluateStep`. It maps a sketch-frame point q (R-EV-3) to page pixels: `p = C + R · Rot(phi) · Rot(delta) · q`, with `Rot(θ) = [[cos θ, −sin θ], [sin θ, cos θ]]` applied in y-down coordinates (θ in degrees, converted to radians). In y-down coordinates a positive θ turns **clockwise on screen**, the same sense as construction's roll (construction AC-3; `rotCCW(roll)` in R-OUT-3 is its inverse). This is R-EV-3's `H_k(rot(δ) · q)` written out: `Rot(delta)` is δ (sketch → drawing, about the origin, R-EV-16) and `C + R · Rot(phi) · (·)` is H_k (drawing → page, R-EV-14, R-EV-17). The scorer places every target sample with `placeOnPage`, and any display of the target on the page (the overlay) must use it too.
 
 ## 15. Requirements on other specs
 
@@ -539,6 +544,7 @@ The result is JSON-serialisable and holds no page pixels.
 | AC-EV-47 | Clean renders with same-step coincident lines: N = 5, step 1 at yaw 0 (`side.oval.s` around `side.earLine.s`); N = 10, step 5 (thirds) at pitch 0 (`noseLine.face` along the front of `noseLine.ball`) | that step | Every coincident line checked with coverage ≥ 0.95; score ≥ 95 |
 | AC-EV-48 | Clean render, N = 8, step 8 (nose and mouth), every pose set | step 8 | Scored (never `LINES_HIDDEN`); `mouth.line` checked; `nose.base` checked or in `notChecked`, as R-EV-23 gives |
 | AC-EV-49 | Clean render with every stroke at darkness 0.12, on paper grain of σ = 3 and σ = 6 grey levels | every step | Scored; each score within ±5 of the same render without grain; ink pixels ≤ 1.5 × the grain-free case |
+| AC-EV-50 | Clean renders at step 1, at a step before the centre-line step (provisional δ, for example N = 8, step 2, drawn with a 3° lean) and at a later step k ≥ 2 with a page similarity | `evaluateStep` (with `placeOnPage` spied) | The scorer places target samples only through `placeOnPage`, always with the `placement` it returns; scores equal the golden values (adding the field changed no score). `placeOnPage` with phi = 90, delta = 0, C = (0, 0), R = 1 maps (1, 0) to (0, 1) within 1e-9 (clockwise on screen) |
 
 ### 17.2 Constants (provisional)
 
