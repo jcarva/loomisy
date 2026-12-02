@@ -49,7 +49,14 @@ test('G3 evidence in the item worktree: verify PASS and no open blocking finding
   assert.deepEqual(checkEvidence(wt, 'LM-001'), []);
 });
 
-test('G3 --cycle: required for item branches, refused for harness, docs and chore branches', () => {
+test('G3 --cycle: required for item branches (numbered docs/ and chore/ included), refused for harness and un-numbered docs and chore branches', () => {
+  // numbered docs/ and chore/ branches are backlog items (ADRs, chores): the cycle and its evidence are required
+  assert.match(checkCycleArg(cfg, 'docs/25-adr-paper-size', undefined)[0], /pass --cycle/);
+  assert.deepEqual(checkCycleArg(cfg, 'docs/25-adr-paper-size', 'LM-009'), []);
+  assert.deepEqual(checkCycleArg(cfg, 'chore/31-lint-rules', 'LM-002'), []);
+  assert.match(checkCycleArg(cfg, 'chore/31-lint-rules', undefined)[0], /pass --cycle/);
+  assert.match(checkCycleArg(cfg, 'docs/spec-followups', 'LM-009')[0], /has no cycle/);
+  assert.match(checkCycleArg(cfg, 'harness/18-ci-app-verify', 'LM-005')[0], /has no cycle/);
   assert.match(checkCycleArg(cfg, 'feat/3-camera', undefined)[0], /pass --cycle/);
   assert.deepEqual(checkCycleArg(cfg, 'feat/3-camera', 'LM-004'), []);
   assert.deepEqual(checkCycleArg(cfg, 'harness/tighten-b9', undefined), []);

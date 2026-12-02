@@ -3,7 +3,8 @@
 //
 //   gh-write.mjs issue create   --title T --body-file F [--label L ...]
 //   gh-write.mjs pr create      --head BRANCH --title T --body-file F [--cycle ID]
-//                               (--cycle is required for item branches; harness/, docs/ and chore/ branches have none)
+//                               (--cycle is required for item branches, including numbered docs/<N>-… and chore/<N>-…;
+//                                harness/ branches and un-numbered docs/ and chore/ branches have none)
 //   gh-write.mjs {issue|pr} edit    N [--title T] [--body-file F]
 //   gh-write.mjs {issue|pr} comment N --body-file F
 //   add --dry-run to print the gh command instead of running it.
@@ -52,9 +53,11 @@ export function parseArgs(argv) {
 export const branchIssue = (head) => (/^[a-z]+\/(\d+)-[a-z0-9-]+$/.exec(head ?? '') ?? [])[1] ?? null;
 const NO_CYCLE = (cfg) => [cfg.harnessBranchPrefix, 'docs/', 'chore/'];
 
-/** --cycle is required for item branches and refused elsewhere. */
+/** --cycle is required for item branches and refused elsewhere. A numbered docs/ or chore/ branch
+ *  (`docs/<N>-…`, from an issue) is a backlog item such as an ADR, so its evidence is checked too. */
 export function checkCycleArg(cfg, head, cycle) {
-  const free = NO_CYCLE(cfg).some((p) => head.startsWith(p));
+  const numberedItem = /^(?:docs|chore)\/\d+-/.test(head);
+  const free = !numberedItem && NO_CYCLE(cfg).some((p) => head.startsWith(p));
   if (!free && !cycle) return [`[G3] ${head} is an item branch: pass --cycle <ID> so its evidence is checked`];
   if (free && cycle) return [`[G3] ${head} is not an item branch; it has no cycle`];
   return [];
