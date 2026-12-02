@@ -147,5 +147,24 @@ Gap: no test checks that `cli.version` is a real `eas-cli` release (it needs the
 ### Manual device check
 
 Still **pending - user**: the user must now run `eas build --profile development --platform android` with the fixed `eas.json`, install the APK, and open the placeholder route with JS served from this machine. Not marked passed.
+Round 2 result: PASS
+
+## Manual device check (recorded 2026-12-02, reported by the user)
+
+Status: **PASS**. This is the user's report, relayed by the lead; the tester did not run it (no phone, no EAS commands).
+
+- Built the development build with `eas build --profile development --platform android` (EAS project `@decarvalhojaelson/loomisy`) and installed it on their Android phone.
+- Ran `npm start` on this machine (WSL2 mirrored networking, Hyper-V firewall rule for port 8081 limited to `192.168.0.0/24`), opened the development build and scanned the QR code.
+- The placeholder screen "Loomisy" loaded. The lead saw a screenshot: placeholder text centred, development menu button visible.
+- Live-edit proof: the user changed the placeholder text in `src/ui/screens/PlaceholderScreen.tsx`, the phone updated by itself (Fast Refresh), and the user reverted the change. The lead confirmed the file is unchanged in git.
+- Phone model and Android version: not recorded yet (LM-010 names the reference phone).
+
+### Observation (not a failed criterion)
+
+`npm start` (Expo CLI) rewrote `tsconfig.json`: it removed the `.expo/types/**/*.ts` and `expo-env.d.ts` include entries (typed routes are off and `expo-env.d.ts` does not exist) and expanded the formatting. The lead restored the committed file. Handed to LM-002 as R19: make `tsconfig.json` match what Expo writes, so `npm start` does not modify it.
+
+## Final status
+
+Every acceptance criterion of LM-001 is met: clean-clone verify and the three negative checks, purity rule, `harness:check`, the app-config static test, and the manual device check. CI-only item unchanged: the workflows (LM-005, LM-006) do not exist yet, so a run on a fresh CI runner is still open.
 
 Result: PASS
