@@ -23,5 +23,38 @@
   ],
   "secretFileExceptions": [
     "**/.env.example"
+  ],
+  "$deniedDependenciesComment": "npm package-name globs (case-insensitive; * = one segment). Data-sending SDKs are denied (privacy R-PV-3, AC-PV-2; gamification AC-GM-31): analytics, attribution, crash reporting, ads, remote config, push, over-the-air updates. Adding one needs an ADR first.",
+  "deniedDependencies": [
+    "@sentry/*",
+    "sentry-*",
+    "@bugsnag/*",
+    "bugsnag*",
+    "@react-native-firebase/*",
+    "firebase",
+    "@firebase/*",
+    "@amplitude/*",
+    "amplitude*",
+    "mixpanel*",
+    "@segment/*",
+    "@datadog/*",
+    "posthog*",
+    "@posthog/*",
+    "react-native-appsflyer",
+    "@adjust/*",
+    "react-native-adjust",
+    "react-native-branch",
+    "react-native-google-mobile-ads",
+    "expo-ads-*",
+    "react-native-fbsdk*",
+    "onesignal*",
+    "react-native-onesignal",
+    "expo-notifications",
+    "expo-updates",
+    "react-native-code-push",
+    "appcenter*",
+    "@microsoft/appcenter*",
+    "expo-insights",
+    "expo-tracking-transparency"
   ]
 }
