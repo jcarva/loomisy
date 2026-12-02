@@ -1,6 +1,6 @@
 # Spec: domain-construction (the Loomis head construction)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved one by one; open questions decided (§12). Approval notes: §1–3 (2026-12-01; "tilt" in P-02 confirmed as pitch, up/down), §4 (2026-12-01; limit values open until OQ-2, OQ-3, OQ-6), §5 (2026-12-01; the model; numeric values to be tuned once under OQ-9), §6 (2026-12-01; instruction wording open under OQ-12, features under OQ-10), §7 (2026-12-01), §8–9 (2026-12-01), §10 (2026-12-01; AC-12 covers roll, AC-17 scoped to stage texts).
+> Status: **approved by the user, 2026-12-01.** All sections approved one by one; open questions decided (§12). Approval notes: §1–3 (2026-12-01; "tilt" in P-02 confirmed as pitch, up/down), §4 (2026-12-01; limit values open until OQ-2, OQ-3, OQ-6), §5 (2026-12-01; the model; numeric values to be tuned once under OQ-9), §6 (2026-12-01; instruction wording open under OQ-12, features under OQ-10), §7 (2026-12-01), §8–9 (2026-12-01), §10 (2026-12-01; AC-12 covers roll, AC-17 scoped to stage texts). Amended 2026-12-02 (draft English texts for the stage title and instruction keys, R-ST-4, and the line names, R-ST-6, approved by the user 2026-12-02 in the text-drafts PR).
 
 Related: [02-product.md](../02-product.md) (P-01, P-02, P-04, P-16), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07–C-09 in [01-context.md](../01-context.md).
 
@@ -239,6 +239,23 @@ Exact curve definitions are in Appendix B.
 
 **R-ST-4.** Each stage has a title key and an instruction key in the translation files (P-09). Each instruction is one or two short sentences, at most 140 characters in English. Instructions never call the app or the scoring "AI", "smart" or "intelligent" (C-08).
 
+Keys are `construction.stage.<stageId>.title` and `construction.stage.<stageId>.instruction`, in the `construction.*` namespace of R-IN-6. Titles are short (at most 24 characters) and need no full stop. The instructions are the wording approved under OQ-12 (the table above), unchanged. Draft English texts (approved by the user 2026-12-02 in the text-drafts PR):
+
+| # | Stage ID | `.title` | `.instruction` | Instruction length |
+|---|---|---|---|---|
+| S1 | `ball` | The ball | Draw a circle for the top of the skull. | 39 |
+| S2 | `sidePlane` | The side plane | Slice a flat oval off the side of the ball, then split it with a vertical line. | 79 |
+| S3 | `centreLine` | The centre line | Draw the centre line over the ball and straight down to where the chin will be. | 79 |
+| S4 | `browLine` | The brow line | Wrap the brow line around the ball through the middle of the side oval. | 71 |
+| S5 | `thirds` | Thirds of the face | Mark the hairline above the brow and the nose line below it, each one third of the face away. | 93 |
+| S6 | `chin` | The chin | Mark the chin one more third below the nose line. | 49 |
+| S7 | `jaw` | The jaw | Draw the jaw from below the ear down to the chin. | 49 |
+| S8 | `ears` | The ears | Place the ear behind the side line, between the brow and nose lines. | 68 |
+| S9 | `eyes` | The eyes | Place the eyes just below the brow line. | 40 |
+| S10 | `noseMouth` | Nose and mouth | Draw the base of the nose and the line of the mouth. | 52 |
+
+AC-17 checks these texts (each ≤ 140 characters, none matches its word pattern).
+
 **R-ST-5. Lines that touch or coincide by design.** The evaluation spec must not count these as errors or as double lines:
 - the front edge of each ear lies on `side.earLine`;
 - `hairline.ball` and `noseLine.ball` end on the top and bottom of `side.oval` (with canonical t);
@@ -246,6 +263,34 @@ Exact curve definitions are in Appendix B.
 - `centre.ball` meets `centre.face` at B;
 - `noseLine.face` crosses `centre.face` at N;
 - `jaw` meets `chin.line` at C±.
+
+**R-ST-6. Line names.** Each line's `nameKey` is `construction.line.<lineId>` (for example `construction.line.side.oval.l`). Names are used inside sentences such as `evaluation.find.higher` ("{line} looks too high"), in the `{lines}` list of `evaluation.note.drewAhead` and in `product.a11y.canvas`. Rules for the names:
+- **Lowercase**, written as they read mid-sentence, with no article and no full stop. When a template starts with `{line}`, the translation layer upper-cases the first letter of the formatted message (a locale-aware formatter on the whole sentence, not code that joins fragments, R-PR-4).
+- **Sides are named as the user sees the photo.** `.l` is the subject's left, which is on the **right** of the photo; `.r` is on the **left**. This holds because the photo is never mirrored (OQ-11) and roll is at most 20°. The user draws from the photo, so "on the right" matches their page.
+- At most 45 characters each, so a finding stays short.
+
+Draft English names (approved by the user 2026-12-02 in the text-drafts PR):
+
+| Line ID | Stage | Name | Example finding |
+|---|---|---|---|
+| `ball.outline` | S1 | ball | Ball looks too big |
+| `side.oval.l` / `side.oval.r` | S2 | side oval on the right / side oval on the left | Side oval on the right looks too small |
+| `side.earLine.l` / `side.earLine.r` | S2 | side line on the right / side line on the left | Side line on the left looks too far left |
+| `centre.ball` | S3 | centre line over the ball | Centre line over the ball looks too far right |
+| `centre.face` | S3 | centre line down the face | Centre line down the face: not found |
+| `browLine.ball` | S4 | brow line | Brow line looks too high |
+| `browLine.side.l` / `browLine.side.r` | S4 | brow line across the side oval on the right / brow line across the side oval on the left | Brow line across the side oval on the right looks too low |
+| `hairline.ball` | S5 | hairline | Hairline looks too high |
+| `noseLine.ball` | S5 | nose line around the ball | Nose line around the ball looks too low |
+| `noseLine.face` | S5 | nose line across the face | Nose line across the face: only part of it matches |
+| `chin.line` | S6 | chin line | Chin line looks too low |
+| `jaw.l` / `jaw.r` | S7 | jaw line on the right / jaw line on the left | Jaw line on the left looks too far right |
+| `ear.l` / `ear.r` | S8 | ear on the right / ear on the left | Ear on the right looks too big |
+| `eye.l` / `eye.r` | S9 | eye on the right / eye on the left | Eye on the left looks too high |
+| `nose.base` | S10 | base of the nose | Base of the nose looks too far left |
+| `mouth.line` | S10 | mouth line | Mouth line looks too low |
+
+The longest name ("brow line across the side oval on the right") has 43 characters. The names follow the stage instructions: S8 calls `side.earLine` the "side line".
 
 ## 7. Steps (N = 3–10)
 
