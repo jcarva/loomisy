@@ -10,5 +10,5 @@ One file per area. Each spec is approved by the user, section by section where u
 | [domain-evaluation.md](domain-evaluation.md) | Photo clean-up, alignment, line matching, score, pass mark | **approved 2026-12-01** |
 | [capture.md](capture.md) | Camera and gallery, paper detection, permissions, storage | **approved 2026-12-01** |
 | [gamification.md](gamification.md) | Points, multipliers, levels, streak rules | **approved 2026-12-01** |
-| `privacy.md` | What stays on the phone, deletion, store labels, age rating | not started |
+| [privacy.md](privacy.md) | What stays on the phone, deletion, store labels, age rating | **approved 2026-12-01** |
 | `design-system.md` | Tokens, typography, components, style proposals | not started |
