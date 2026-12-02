@@ -1,6 +1,6 @@
 # Spec: privacy (what stays on the phone, deletion, backups, store labels, age rating)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§17). Revised once after the architect's review; this spec gathers decisions already made in the approved specs and ADRs and turns them into testable rules, user-facing texts and store declarations; it re-decides nothing they decided.
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§17). Revised once after the architect's review; this spec gathers decisions already made in the approved specs and ADRs and turns them into testable rules, user-facing texts and store declarations; it re-decides nothing they decided. Amended 2026-12-02 (privacy.intro.scanner attributes the image claim to Google, decided by the user with LM-003).
 
 Related: [01-context.md](../01-context.md) (C-07, C-08, C-09, C-10), [02-product.md](../02-product.md) (P-07, P-08, P-09, P-10, P-11), [ADR-0002](../adr/0002-expo-managed-workflow.md), [ADR-0003](../adr/0003-on-device-processing.md), [capture.md](capture.md) (approved 2026-12-01; R-CP-2, R-CP-4, R-CP-9, R-CP-23, R-CP-29, R-CP-35…R-CP-37, R-CP-41, R-CP-45…R-CP-60, §14, §18, PQ-1, PQ-2), [gamification.md](gamification.md) (approved 2026-12-01; R-GM-9, R-GM-15, R-GM-31, R-GM-32, §11, GQ-12), [domain-evaluation.md](domain-evaluation.md) (approved 2026-12-01; R-EV-18, R-EV-64, R-EV-65, R-EV-68), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; R-CX-1, R-CX-12), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-OUT-10), [product.md](product.md) (approved 2026-12-01; R-PR-3, R-PR-7, R-PR-10, R-PR-11, R-PR-13, R-PR-14, R-PR-17, R-PR-30, R-PR-52, R-PR-64, R-PR-65, R-PR-67, R-PR-69, PRQ-5, §17 item 4). §14 traces every requirement those specs place on this one.
 
@@ -191,7 +191,7 @@ The store listing may say "Photos stay on your phone" but **not** "No data colle
 | `privacy.intro.title` | Your photos stay on this phone |
 | `privacy.intro.onPhone` | Face photos and sketches are kept only on this phone; scans of your drawing are checked here, then deleted. |
 | `privacy.intro.noAccount` | No account, no ads, and Loomisy has no server. |
-| `privacy.intro.scanner` | Google's page scanner sends Google usage data, like phone model and errors. Never your images. |
+| `privacy.intro.scanner` | Google's page scanner sends Google usage data, like phone model and errors. Google says never your images. |
 | `privacy.intro.backup` | Android backup is off, so a new or reset phone starts Loomisy fresh. |
 | `privacy.intro.more` | More about privacy |
 | `privacy.screen.title` | Privacy |

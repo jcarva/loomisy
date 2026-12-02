@@ -1,6 +1,6 @@
 # Spec: gamification (points, step multiplier, levels, daily streak)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review before approval. Amended 2026-12-01 (restart and one-transaction rules, approved with capture.md).
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review before approval. Amended 2026-12-01 (restart and one-transaction rules, approved with capture.md). Amended 2026-12-02 (`gamification.points.option` plural exemption in R-GM-41 and AC-GM-25, decided by the user with LM-003).
 
 Related: [02-product.md](../02-product.md) (§2.2, P-03, P-04, P-05, P-06, P-07, P-09, P-10), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; R-CX-1, R-CX-10, R-CX-11, R-CX-13, CQ-10), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-STEP-1), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07, C-08, C-10 in [01-context.md](../01-context.md).
 
@@ -293,7 +293,7 @@ The app has no server and makes no network call (C-07, P-07), so it cannot know 
 
 **R-GM-40. Mechanics, not branding (C-10).** Streaks, levels and points are generic mechanics. No names, icons, mascots or texts copied from other apps (for example no flame mascot, and no feature name taken from another product for a protected day).
 
-**R-GM-41. Texts.** Every text is a translation key (P-09), at most 100 characters in English. Keys with a count (`{points}`, `{days}`) have plural forms (one / other). Draft texts:
+**R-GM-41. Texts.** Every text is a translation key (P-09), at most 100 characters in English. Keys with a count (`{points}`, `{days}`) have plural forms (one / other). Exemption: `gamification.points.option` has no `one` form, because points per drawing are at least `BASE_MIN` × `MULT_PCT[10]` / 100 = 10, so a count of 1 never occurs (user, 2026-12-02). Draft texts:
 
 | Key | Draft (English) |
 |---|---|
@@ -362,7 +362,7 @@ Domain tests call the functions directly with integers, instants and date string
 | AC-GM-22 | A snapshot stored with `GAMIFICATION_VERSION`: the full `finalPoints` table (basePoints 10–30 × N 3–10, 21 × 8 values), T(1)…T(50), and the results of the AC-GM-16 sequences | the test runs | Fails if any output differs while `GAMIFICATION_VERSION` is unchanged |
 | AC-GM-23 | The committed `LEVEL_CURVES` list (from the first public release, R-GM-34) | the test runs | For every older curve and every L from 1 to 200 and up to the older curve's level at `P_MAX`: T_current(L) ≤ T_old(L) |
 | AC-GM-24 | Raw values: undefined; a valid v1 state; a state with an award of points 0; with longest < current; with lastActiveDate "2026-13-01"; with an unknown `stateVersion`; a string | `loadState` | Initial state; the same state; `'invalid'` for the rest |
-| AC-GM-25 | The English translation file | scanned | Every key in R-GM-41 exists with its plural forms where it has a count, is ≤ 100 characters, and no `gamification.*` text matches `/\b(ai\|smart\|intelligen\w*)\b/i` or `/\b(lose\|lost\|broke\|broken\|hurry\|last chance)\b/i` |
+| AC-GM-25 | The English translation file | scanned | Every key in R-GM-41 exists with its plural forms where it has a count (except `gamification.points.option`, exempt per R-GM-41), is ≤ 100 characters, and no `gamification.*` text matches `/\b(ai\|smart\|intelligen\w*)\b/i` or `/\b(lose\|lost\|broke\|broken\|hurry\|last chance)\b/i` |
 | AC-GM-26 | The domain module source | static check (review or lint rule) | Gamification functions use no `Date`, `Intl`, `Math.random` or I/O and import nothing outside `src/domain/` |
 | AC-GM-27 | Awards with drawingIds `"__proto__"`, `"constructor"` and `"toString"` | `awardDrawing`, then `totalPoints` and `loadState` round trip | Each is a normal award; the total counts all three; no prototype is changed |
 | AC-GM-28 | On a phone: a photo rated with base 15 | the N picker is shown | Each N shows its points: 3 → 30, 4 → 26, 5 → 23, 6 → 21, 7 → 20, 8 → 18, 9 → 17, 10 → 15, with multipliers ×2 … ×1 as in R-GM-4 |
