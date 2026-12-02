@@ -1,0 +1,10 @@
+{
+  "complexity.tier.easy": "Easy",
+  "complexity.tier.medium": "Medium",
+  "complexity.tier.hard": "Hard",
+  "complexity.reason.turn": "The head is turned to the side.",
+  "complexity.reason.tilt": "The head is tilted up or down.",
+  "complexity.reason.roll": "The head leans to one side.",
+  "complexity.reason.combined": "The head is both turned and tilted.",
+  "complexity.reason.none": "Front view: a good place to start."
+}

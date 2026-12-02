@@ -1,0 +1,21 @@
+{
+  "gamification.points.earned_one": "+{points} point",
+  "gamification.points.earned_other": "+{points} points",
+  "gamification.points.breakdown": "{base} base points × {multiplier} for {steps} steps",
+  "gamification.points.option": "{steps} steps · ×{multiplier} · {points} points",
+  "gamification.multiplier.explain": "Fewer steps means bigger steps, so each drawing earns more.",
+  "gamification.points.rules": "Fixed rules: the head's estimated angle sets the base, the step count sets the multiplier.",
+  "gamification.level.label": "Level {level}",
+  "gamification.level.progress": "{into} / {needed} points to level {next}",
+  "gamification.level.up": "You reached level {level}.",
+  "gamification.streak.current_one": "1-day streak",
+  "gamification.streak.current_other": "{days}-day streak",
+  "gamification.streak.none": "No streak yet. Pass a step to start one.",
+  "gamification.streak.startNew": "Pass a step to start a new streak.",
+  "gamification.streak.longest_one": "Longest streak: 1 day",
+  "gamification.streak.longest_other": "Longest streak: {days} days",
+  "gamification.streak.doneToday": "You drew today.",
+  "gamification.streak.notYet": "Pass a step today to keep your streak going.",
+  "gamification.streak.restart_one": "New streak started. Your longest is 1 day.",
+  "gamification.streak.restart_other": "New streak started. Your longest is {days} days."
+}
