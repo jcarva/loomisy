@@ -1,6 +1,6 @@
 # Spec: capture (photos in, the drawing record, storage and deletion)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§19). Revised twice after the architect's review before approval. Numeric constants are provisional until the real-paper spike (§18). The related change to `gamification.md` was approved and applied (§20).
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§19). Revised twice after the architect's review before approval. Numeric constants are provisional until the real-paper spike (§18). The related change to `gamification.md` was approved and applied (§20). Amended 2026-12-02 (`capture.howItWorks` length exception in R-CP-60 and AC-CP-39, decided by the user with LM-003).
 
 Related: [02-product.md](../02-product.md) (§2.2 steps 1, 4–7, §2.4, P-02, P-03, P-04, P-07, P-08, P-09, P-10, P-11), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-IN-1…6, R-OUT-1…10, OQ-11), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; R-CX-1, AC-CX-13, AC-CX-16), [domain-evaluation.md](domain-evaluation.md) (approved 2026-12-01; R-EV-17, R-EV-38, R-EV-41, R-EV-48, R-EV-49, R-EV-53…R-EV-68, §16, EQ-8, EQ-9, EQ-12, EQ-16), [gamification.md](gamification.md) (approved 2026-12-01; R-GM-3, R-GM-7…R-GM-12, R-GM-14, R-GM-15, R-GM-24, R-GM-26, R-GM-29, R-GM-32, §11), [ADR-0002](../adr/0002-expo-managed-workflow.md), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07, C-08, C-09, C-10, C-12 in [01-context.md](../01-context.md). §15 traces every upstream requirement to the rules here.
 
@@ -399,7 +399,7 @@ An iOS photo-library text only if the chosen picker needs one, and the iOS scann
 
 **R-CP-59. Honest wording (C-08).** The "how it works" text (`capture.howItWorks`) names **two on-device machine-learning models**: one finds points on the face, and Google's document scanner finds and straightens the sheet. It says the sketch, the complexity rating and the step check use fixed rules. Draft: "Two on-device machine-learning models help: one finds points on the face, and Google's scanner finds and straightens your sheet. The sketch and the step check use fixed rules." No text calls any part "AI", "smart" or "intelligent". "Photos stay on this phone" stays exact only with R-CP-2 and R-CP-53; `privacy.md` owns the final privacy wording, including the scanner's metrics.
 
-**R-CP-60. Texts.** Every capture text is a translation key, ≤ 120 characters in English, with no match for `/\b(ai|smart|intelligen\w*|accura\w*|perfect\w*|permanent\w*|unrecoverable)\b/i`.
+**R-CP-60. Texts.** Every capture text is a translation key, ≤ 120 characters in English, with no match for `/\b(ai|smart|intelligen\w*|accura\w*|perfect\w*|permanent\w*|unrecoverable)\b/i`. Exception: `capture.howItWorks` may be up to 180 characters (user, 2026-12-02); every other capture text stays ≤ 120.
 
 **R-CP-61. Public-safe fixtures (C-09, C-10).** Capture tests use generated faces (P-11) and synthetic or user-made photos of paper only (no hands, faces or personal items), EXIF stripped, source and licence recorded per file. No other scanner app's screens, names or texts are copied.
 
@@ -515,7 +515,7 @@ An iOS photo-library text only if the chosen picker needs one, and the iOS scann
 | AC-CP-36 | Fake region adapter: US, CA, DE, BR; then the user picks A5 for one drawing | `defaultPaperFor`; the next new drawing | Letter for regions in `LETTER_REGIONS`, A4 otherwise; then A5 is the default |
 | AC-CP-37 | Step k ≥ 2 of a drawing stored with Letter while the default is now A4 | a page is resampled | Letter size (1236 × 1600 or 1600 × 1236) |
 | AC-CP-38 | Manual: camera permission denied | the face flow | The picker and "Open Settings" are offered; scanning a step still works |
-| AC-CP-39 | The English translation file | scanned | Every key of §6, R-CP-58 and R-CP-59 exists, ≤ 120 characters, none matches the R-CP-60 pattern; `capture.howItWorks` mentions "machine-learning" and "fixed rules" |
+| AC-CP-39 | The English translation file | scanned | Every key of §6, R-CP-58 and R-CP-59 exists, ≤ 120 characters (except `capture.howItWorks`: ≤ 180, R-CP-60), none matches the R-CP-60 pattern; `capture.howItWorks` mentions "machine-learning" and "fixed rules" |
 | AC-CP-40 | A production build (JS bundle and APK) | static check | No fixture adapter code, no fixture flag on, no fixture image |
 | AC-CP-41 | Every pure function of R-CP-63 | static check and two runs on the same input | No `Date`, `Math.random` or I/O imports; identical output |
 | AC-CP-42 | A drawing finished | after the transaction | No reference file exists for it; the working photo and construct input are kept |
