@@ -51,4 +51,4 @@ These are consequences, not new decisions:
 | ID | Question | Recommendation |
 |---|---|---|
 | Q-1 | How does the README describe the way the project is built? | **Done in step 2** (recommendation applied, user to confirm): a short "How this is built" section in [README.md](../README.md). |
-| Q-2 | Node version for the harness and the app | Check which Node versions the chosen Expo SDK supports before step 3; pin one in `.nvmrc` for both if possible. |
+| Q-2 | Node version for the harness and the app | **Answered (2026-12-02, LM-001):** Node 26, pinned in `.nvmrc`; Expo SDK 58 supports `^22.13 \|\| ^24.3 \|\| >= 26`, and the harness CI already uses 26. |
