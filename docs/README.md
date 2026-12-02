@@ -1,6 +1,6 @@
 # Loomisy: documentation index
 
-> Status (2026-12-01): **steps 1–3 done** (docs; harness ported, 112 tests green; repo published with branch protection). Next: step 4, specs.
+> Status (2026-12-01): **steps 1–4 done** (docs; harness ported, 112 tests green; repo published with branch protection; all eight specs approved). Next: step 5, the backlog.
 
 Loomisy is an Expo app that teaches people to draw heads with the Loomis method, one step at a time, with points, levels and streaks. This one public repo holds the app **and** the harness that drives its development.
 

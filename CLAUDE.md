@@ -2,7 +2,7 @@
 
 This repository holds **two things in one public repo**: the **Loomisy app** (Expo / React Native) and the **harness** that drives its development (context, rules, agents, workflows, guardrails). You (the main session) are the **lead**. You orchestrate a team of role agents; you don't write app code yourself.
 
-> Status (2026-12-01): **steps 1–3 done.** The harness is active and `main` is published and protected (checks `harness` and `pr-check`, signed commits, no direct pushes). Every change goes through a worktree and a PR. Next: step 4, specs.
+> Status (2026-12-01): **steps 1–4 done.** The harness is active and `main` is published and protected (checks `harness` and `pr-check`, signed commits, no direct pushes). Every change goes through a worktree and a PR. All eight specs are approved ([docs/specs/](docs/specs/README.md)). Next: step 5, the backlog (`/backlog`).
 
 ## Layout
 

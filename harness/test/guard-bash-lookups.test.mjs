@@ -1,4 +1,4 @@
-// B8 read lookups, scratch git init and read-utility hardening (ADR-0007 test plan).
+// B8 read lookups, scratch git init and read-utility hardening (ADR-0005; test plan from ai_builder ADR-0007).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -182,7 +182,7 @@ test('read-utility hardening: ordinary reads still work', () => {
   ]) allowed(c, 'reviewer', W);
 });
 
-test('B8 worktree sync (ADR-0008): fetch, ff-only merge and rebase onto origin/<default> inside a worktree only', () => {
+test('B8 worktree sync (ADR-0005, from ai_builder ADR-0008): fetch, ff-only merge and rebase onto origin/<default> inside a worktree only', () => {
   const main = cfg.project.defaultBranch ?? 'main';
   for (const agent of ['implementer', 'tester']) {
     allowed('git fetch origin', agent, W);

@@ -78,9 +78,9 @@ function messageSources(g, seg, dir, probe) {
 }
 
 // B8: what each role may run. Read-only roles inspect; release ships; builders build and test.
-// ADR-0007: every role also gets the same argument-checked read lookups (git config reads,
+// ADR-0005 (ported from ai_builder ADR-0007): every role also gets the same argument-checked read lookups (git config reads,
 // git ls-remote, gh pr/run reads, gh api GET); the tester may `git init` in a scratch directory.
-// ADR-0008: implementer and tester may sync their worktree with origin/<default> (fetch, ff-only merge, rebase).
+// ADR-0005 (ported from ai_builder ADR-0008): implementer and tester may sync their worktree with origin/<default> (fetch, ff-only merge, rebase).
 const READ_GIT = /^(?:status|diff|log|show|blame|grep|ls-files|rev-parse|branch|merge-base|cat-file|describe|shortlog)$/;
 const READ_TOOLS = new Set(['cat', 'head', 'tail', 'less', 'grep', 'rg', 'ls', 'find', 'wc', 'sort', 'uniq', 'cut', 'tr', 'diff', 'jq', 'tree', 'file', 'stat', 'pwd', 'echo', 'printf', 'true', 'test', '[', 'cd', 'sed', 'awk', 'xargs', 'basename', 'dirname', 'realpath']);
 const NPM_READ = /^(?:audit|ls|outdated|view|explain|why)$/;
@@ -159,7 +159,7 @@ const realpathDeep = (p, probe) => { // real path of the deepest existing ancest
   }
 };
 
-/** Implementer/tester (ADR-0008): bring a worktree up to date with the default branch. Only inside a
+/** Implementer/tester (ADR-0005, from ai_builder ADR-0008): bring a worktree up to date with the default branch. Only inside a
  *  worktree; fetch from origin, fast-forward merge or rebase onto origin/<default>; no other flags. */
 function syncGitOk(g, ctx) {
   if (ctx.dir == null || g.args.some((a) => SUBST.test(a)) || g.C.some((c) => SUBST.test(c))) return false;
@@ -263,7 +263,7 @@ function gitLookup(g, ctx) {
   return false;
 }
 
-/** Read utilities without their write and exec routes (ADR-0007 §5). */
+/** Read utilities without their write and exec routes (ADR-0005, from ai_builder ADR-0007 §5). */
 function readToolOk(cmd, argv, role, seg, ctx) {
   const args = argv.slice(1);
   if (cmd === 'sed') {
@@ -369,7 +369,7 @@ export function evaluateBash({ command, cwd, root, cfg, rules, probe = defaultPr
       const { env, argv } = commandOf(seg.words);
       if (argv.length && !roleAllows(role, argv, seg, { env, dir, root, cfg, probe })) {
         const scope = { read: 'read-only commands', release: 'git, gh-write, cycle and worktree scripts', build: 'build/test tools; no commits', test: 'build/test tools and git init in a scratch dir; no commits' }[role];
-        return { rule: 'B8', reason: `"${argv.slice(0, 3).join(' ')}" is outside the ${agentType} role (${scope}; read lookups: git config --get, git ls-remote, gh pr/run reads, gh api GET on allowed repos, per ADR-0007).` };
+        return { rule: 'B8', reason: `"${argv.slice(0, 3).join(' ')}" is outside the ${agentType} role (${scope}; read lookups: git config --get, git ls-remote, gh pr/run reads, gh api GET on allowed repos, per ADR-0005).` };
       }
       if (base(argv[0] ?? '') === 'cd') dir = dir == null || SUBST.test(argv[1] ?? '') ? null : path.resolve(dir, argv[1] ?? process.env.HOME ?? '/');
     }
