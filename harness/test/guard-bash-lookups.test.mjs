@@ -32,12 +32,18 @@ test('git config: explicit reads are allowed for every role', () => {
   allowed('git config --list --show-origin', 'release', W);
   allowed('git config get user.email', 'tester', W);
   allowed("git config --get-regexp '^remote\\.'", 'security-reviewer', W);
+  // implicit get: one key reads (git prints its value); two positionals would write
+  allowed('git config user.name', 'release', W);
+  allowed('git config user.email', 'reviewer', W);
+  allowed('git config --global user.name', 'tester', W);
 });
 
-test('git config: writes, implicit gets and edits are blocked', () => {
+test('git config: writes and edits are blocked', () => {
   blocked('git config core.hooksPath x', 'implementer', root);
   blocked('git config core.hooksPath x', 'tester', W);
-  blocked('git config user.email', 'reviewer', W);
+  blocked('git config user.email someone@example.com', 'reviewer', W);
+  blocked('git config edit', 'release', W);
+  blocked('git config set user.name x', 'release', W);
   blocked('git config --unset user.email', 'tester', W);
   blocked('git config --add x.y z', 'release', W);
   blocked('git config --get x.y --add x.y z', 'implementer', W);
@@ -205,6 +211,15 @@ test('B8 worktree sync (ADR-0005, from ai_builder ADR-0008): fetch, ff-only merg
   blocked(`git rebase --exec "npm test" origin/${main}`, 'implementer', W);
   blocked(`git rebase --onto origin/${main} HEAD~1`, 'implementer', W);
   blocked('git rebase $(echo origin/main)', 'implementer', W);
+  // release may sync an unpushed item branch before its first push, with the same limits
+  allowed(`git merge --ff-only origin/${main}`, 'release', W);
+  allowed(`git rebase origin/${main}`, 'release', W);
+  allowed(`git fetch origin && git rebase origin/${main}`, 'release', W);
+  blocked(`git rebase origin/${main}`, 'release', M);                    // never in the main checkout
+  blocked(`git rebase -i origin/${main}`, 'release', W);
+  blocked(`git rebase --onto origin/${main} HEAD~1`, 'release', W);
+  blocked(`git merge origin/${main}`, 'release', W);                     // not fast-forward only
+  blocked('git rebase origin/feat-other', 'release', W);
   // read-only roles get none of it
   blocked('git fetch origin', 'reviewer', W);
   blocked(`git merge --ff-only origin/${main}`, 'security-reviewer', W);
