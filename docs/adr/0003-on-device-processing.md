@@ -1,6 +1,7 @@
 # ADR-0003: All image processing and data stay on the phone
 
 - **Status:** Accepted (user, 2026-11-30). Library choice open until the spike (below).
+- **Amended:** Decision bullet 2 (retention) and Consequence bullet 2 (backup), by [ADR-0006](0006-on-device-storage.md) (2026-12-02). The replacement text is in its §12.
 
 ## Context
 
@@ -15,7 +16,7 @@ Users pick photos of faces. Face data is sensitive personal data under many priv
 ## Decision
 
 - Face landmarks, the Loomis construction, complexity, photo clean-up, alignment and scoring all run on the phone.
-- Progress (points, levels, streak, drawings) is stored locally. Photos are kept in the app's private storage only as long as a drawing needs them, and the user can delete them.
+- Progress (points, levels, streak, drawings) is stored locally. Photos are kept in the app's private storage only as long as a drawing needs them, and the user can delete them. *(Amended by [ADR-0006](0006-on-device-storage.md) §12, row 1: kept until the user deletes the drawing, or all data.)*
 - **No network call carries a photo or face data.** No analytics, ads or crash-reporting SDK in v1 without a new ADR.
 - The **construction, complexity and scoring logic is a pure TypeScript domain module**: deterministic, no React, no I/O, unit and property tested. Native vision libraries sit behind small adapters, so the domain is tested without a device.
 
@@ -33,5 +34,5 @@ Criteria: works in an Expo development build with the New Architecture; landmark
 ## Consequences
 
 - Wording must stay honest (C-08): the landmark model is machine learning; everything after it is rules.
-- No cloud backup in v1; a later backup or account feature needs its own ADR and privacy review.
+- No cloud backup in v1; a later backup or account feature needs its own ADR and privacy review. *(Amended by [ADR-0006](0006-on-device-storage.md) §12, row 3: no backup or transfer in v1.)*
 - Store privacy labels can say "no data collected", provided no SDK sends any.

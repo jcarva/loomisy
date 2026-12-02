@@ -1,6 +1,7 @@
 # ADR-0002: Expo managed workflow
 
 - **Status:** Accepted (user, 2026-11-30). Library choices below are **proposed**; they are confirmed in the LM-001 plan after checking current versions.
+- **Superseded in part:** the Storage row, by [ADR-0006](0006-on-device-storage.md) (2026-12-02).
 
 ## Context
 
@@ -23,7 +24,7 @@ Loomisy is a React Native app built on a Linux (WSL2) machine. It needs the came
   | Navigation | Expo Router |
   | Local state | Zustand |
   | Validation | zod |
-  | Storage | MMKV for progress; `expo-secure-store` for anything sensitive; files in the app's private storage |
+  | Storage | ~~MMKV for progress; `expo-secure-store` for anything sensitive; files in the app's private storage~~ *Superseded by [ADR-0006](0006-on-device-storage.md): `expo-sqlite` for records, attempts, gamification state and settings; files in the app's private storage via `expo-file-system`.* |
   | Lists, motion | FlashList; Reanimated and Gesture Handler |
   | Drawing on screen | React Native Skia |
   | Text | i18next with `expo-localization` |
