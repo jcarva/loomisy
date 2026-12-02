@@ -1,0 +1,122 @@
+# Verification: LM-001
+
+Tester run on 2026-12-02, worktree `.worktrees/feat-15-app-scaffold` (branch `feat/15-app-scaffold`), Node 26, independent of the implementer.
+
+## Attempt 1
+
+### Commands and results
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` (`tsc --noEmit`) | pass |
+| `npm run lint` (`eslint . --max-warnings=0`) | pass, 0 problems |
+| `npm run format:check` | pass |
+| `npm run test -- --ci` | pass: 5 suites, 40 tests (2 Jest projects, `node` and `app`) |
+| `npm run doctor` (`expo-doctor` 1.21.9) | pass: 20/20 checks, no issues (network available) |
+| `npm run test:export` | pass: Hermes bundle `entry-<hash>.hbc` 2386 KiB, `metadata.json` present, temp dir removed |
+| `npm run verify` (all of the above in one run) | exit 0 |
+| `npm run harness:check` | pass: 112 harness tests, validate-config OK (7 agents, 33 rule IDs, 123 docs) |
+| `npx expo install --check` | "Dependencies are up to date" |
+
+Tests added by the tester: `test/lint/domain-purity-cases.test.ts` (17 cases, see below). Before it the suite was 4 suites / 23 tests; after, 5 suites / 40 tests. No production code changed.
+
+### Negative checks (acceptance: fails on a type error, a lint error, a failing test)
+
+Each file was injected alone, `npm run verify` run, the file removed. After all three, `git status --porcelain`, `git diff` (hash) and an md5 listing of `src app test scripts` were identical to before.
+
+| Injected | Exit | Failed at | Exact error |
+|---|---|---|---|
+| `src/domain/math/__neg_type.ts`: `export const bad: number = 'x';` | non-zero | `typecheck` | `error TS2322: Type 'string' is not assignable to type 'number'.` |
+| `src/domain/math/__neg_lint.ts`: `export const d = Date.now();` | non-zero | `lint` | `Unexpected use of 'Date'. src/domain is pure (R-DET-1): no clock; inject time as an argument  no-restricted-globals` (1 error) |
+| `src/domain/math/__neg.test.ts`: `expect(1).toBe(2)` | non-zero | `test` (Jest) | `FAIL node src/domain/math/__neg.test.ts`, `Expected: 2 / Received: 1`, `Tests: 1 failed, 40 passed` |
+
+Note: a first attempt at the failing test was not Prettier-formatted, so it stopped at `format:check` instead (which also shows that step works); it was redone formatted and reached Jest. Later steps (`doctor`, `test:export`) did not run after each failure, as designed.
+
+### Clean clone
+
+Copied exactly 191 files (`git ls-files -c -o --exclude-standard`, so tracked plus the untracked files the PR will add; no `node_modules`, no generated dirs; no `.git`) into a scratch directory outside the repo. `npm ci`: exit 0 (warnings only: deprecated transitive `glob`/`inflight`, one install script not yet allowed for `@parcel/watcher`). `npm run verify`: exit 0, 5 suites / 40 tests, doctor 20/20, export check passed, same bundle hash as in the worktree.
+
+### Criteria map
+
+| Criterion | Test or check | Status |
+|---|---|---|
+| `verify` passes on a clean clone after `npm ci` | clean-clone run above | pass |
+| `verify` fails on a type error / lint error / failing test | negative checks above | pass (shown) |
+| Purity rule rejects a fixture importing React or using `Date`, accepts a pure one | `test/lint/domain-purity.test.ts`: "accepts a pure domain file", "rejects impure-react.ts", "rejects impure-date.ts", plus intl, random, escape, io, "does not apply outside src/domain" | pass (8 tests) |
+| R-DET-1 one case per forbidden thing | new `test/lint/domain-purity-cases.test.ts`: react, react-native, Node built-in, `@/` alias, relative import leaving domain, `new Date()`, `Date.now()`, `Intl`, `Math.random()`, `fetch`, `console`, `process`, `setTimeout`, `performance.now()`, `require()`, dynamic `import()`; accepts relative in-domain import and `Math.max` | pass (17 tests); the old `impure-io` test only checked three rule IDs together, the new file checks each alone |
+| `npm run harness:check` still passes | run above | pass |
+| Static app-config test: application ID, minSdkVersion 29, portrait, allowBackup false, no hasFragileUserData | `test/app-config.test.ts`: "sets the application ID" (`io.github.jcarva.loomisy`), "locks the orientation to portrait", "turns Android backup off", "sets minSdkVersion 29 through expo-build-properties", "never sets hasFragileUserData", and on the introspected native config: allowBackup `false` and no `hasFragileUserData`, main activity `screenOrientation=portrait`, `android.minSdkVersion=29`; plus `eas.json` three profiles and development client only in `development` | pass (10 tests) |
+| Manual: development build on the user's phone opens the placeholder route, JS served from this machine | `docs/dev-setup.md` exists (one-time, each session, tunnel fallback, optional) | **pending - user** |
+| Plan: Node pinned (Q-2) | `.nvmrc`, `engines` in `package.json` | present |
+| Plan: sample unit and component tests | `src/domain/math/clamp.test.ts`, `src/ui/screens/PlaceholderScreen.test.tsx` | pass |
+| Plan: Hermes asserted | `scripts/export-check.mjs` checks a `.hbc` bundle | pass |
+| Plan: `typecheck` works on a clean clone without `expo start` | clean-clone run | pass |
+
+### Deviations noted (implementer's), and their effect on acceptance
+
+- `react-dom` override (`19.3.0`) in `package.json`: peer-resolution workaround, no web target. No criterion affected. Security reviewer may look at it.
+- `tsconfig.json` `types: ["jest", "node"]` and `@types/node`: needed so tests typecheck. `@types/node` is a dev dependency, not used by the domain (the purity rule still blocks Node imports). No criterion affected.
+- Dev packages added with `npm install -D` instead of `npx expo install`; `npx expo install --check` and `expo-doctor` report everything aligned. No criterion affected.
+- Inline flex style in `PlaceholderScreen`: matches the plan's "no colours or font sizes" (layout only). A later no-literal or style rule (LM-002, LM-004) may flag it. No criterion affected.
+- Extra devDependencies `@react-native/jest-preset` and `test-renderer` are required peers of `jest-expo` / RNTL per the plan. No criterion affected.
+
+### What only CI can check
+
+CI workflows do not exist yet (LM-005, LM-006): the clean-clone run here is a local stand-in (no `.git` directory, same Node 26 and npm as this machine). A real CI run on a fresh runner, and the harness job on this PR, are still open.
+
+### What only the user can check
+
+The manual criterion: create the free Expo account, `eas init`, `eas build --profile development --platform android`, install the APK on the phone, run `npm start` here, and open the placeholder route ("Loomisy" header) with JS served from this machine, following `docs/dev-setup.md`. Agents do not run EAS commands. **Pending - user. Not marked passed.** The item can be reviewed, but this acceptance criterion stays open until the user records it.
+
+### Offline `expo-doctor`
+
+Not tested: the network was available, so the offline behaviour the plan asked to record was not observed here.
+
+### Verdict
+
+All automated criteria pass. The manual device criterion is open (pending - user), so the item can be reviewed but is not fully accepted until the user records that check. Result below covers the automated checks only.
+
+Attempt 1 result: PASS
+
+## Fix round 1
+
+Re-run 2026-12-02 after the implementer's changes (stricter purity rule, split tsconfig, merged purity test, permission assertions, doc fixes).
+
+### Commands and results
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` (`tsc --noEmit && tsc --noEmit -p tsconfig.test.json`) | pass |
+| `npm run lint` | pass |
+| `npm run format:check` | pass |
+| `npm run test -- --ci` | pass: 4 suites, 55 tests |
+| `npm run doctor` | pass: 20/20 |
+| `npm run test:export` | pass: Hermes `.hbc` 2386 KiB (now checked by magic number) |
+| `npm run verify` | exit 0 |
+| `npm run harness:check` | pass: 112 tests, validate-config OK |
+| `npx expo install --check` | up to date |
+
+### Negative checks
+
+Each injected alone, then removed; `git status`, `git diff` hash and the checksum of `src app test scripts` identical to before.
+
+| Injected | Exit | Failed at | Error |
+|---|---|---|---|
+| `src/domain/math/__neg_type.ts`: `const bad: number = 'x'` | 2 | typecheck (main project) | `TS2322` |
+| `test/__neg_t.ts`: same type error | 2 | typecheck (test project, new `tsconfig.test.json`) | `TS2322` |
+| `src/domain/math/__neg_lint.ts`: `Math['random']()` (a bypass closed this round) | 1 | lint | `no computed access on Math (Math['random']) ... no-restricted-syntax` |
+| `src/domain/math/__neg.test.ts`: `expect(1).toBe(2)` | 1 | Jest | `Expected: 2 / Received: 1`, `1 failed, 55 passed` |
+
+### Clean clone
+
+184 files (`git ls-files -c -o --exclude-standard`) copied outside the repo, no `node_modules`, no `.git`. `npm ci` exit 0; `npm run verify` exit 0 (4 suites, 55 tests, doctor 20/20, export passed).
+
+### Coverage of the merged purity test
+
+My earlier `domain-purity-cases.test.ts` and the fixtures directory are gone. Every case is still covered in `test/lint/domain-purity.test.ts`: accepted (relative in-domain import and `Math` functions; outside `src/domain`; test file allowed), and rejected: react, react-native, Node built-in, `@/` alias, relative import leaving the domain, `new Date()`, `Date.now()`, `Intl`, `fetch`, `console`, `process`, `setTimeout`, `performance.now()`, `Math.random()`, `require()`, dynamic `import()`. New in this round: `Math['random']`, destructuring and aliasing `Math`, `global`/`globalThis`, `self`, `eval`, `new Function`, `Temporal`, `setImmediate`, `queueMicrotask`, `Buffer`, `__dirname`, `__filename`, JSX element and fragment, and `.js`, `.mjs`, `.cjs`, `.jsx` files. The "pure" and "React or Date" fixture criterion is met by the accepted case and the react/Date cases. No gap found.
+
+### Criteria status
+
+All as in attempt 1: verify on a clean clone passes and fails on each injected error; purity rule accepts pure and rejects React and `Date`; `harness:check` passes; app-config test passes (the implementer extended it with the permission set, not re-audited line by line here beyond it passing). Manual device criterion: **pending - user**, not marked passed. CI-only and user-only items are unchanged from attempt 1.
+
+Result: PASS
