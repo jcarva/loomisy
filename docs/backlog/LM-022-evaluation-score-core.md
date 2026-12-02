@@ -1,6 +1,6 @@
 # LM-022 — Evaluation: result types, constants, score and placeOnPage
 
-- **Status:** todo
+- **Status:** in progress (#20)
 - **Type:** feature
 - **Size:** M
 - **Depends on:** LM-001
