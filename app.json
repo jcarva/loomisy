@@ -22,7 +22,25 @@
     "plugins": [
       "expo-router",
       "expo-dev-client",
-      ["expo-build-properties", { "android": { "minSdkVersion": 29 } }]
-    ]
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 29
+          }
+        }
+      ]
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4c50361c-5ec4-42fb-b8dd-7b2d89d652a5"
+      }
+    },
+    "owner": "decarvalhojaelson"
   }
 }
