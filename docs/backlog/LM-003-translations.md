@@ -1,6 +1,6 @@
 # LM-003 — Translations: setup, approved English texts and text checks
 
-- **Status:** todo
+- **Status:** in progress (#22)
 - **Type:** feature
 - **Size:** M
 - **Depends on:** LM-001
