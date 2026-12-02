@@ -1,6 +1,6 @@
 # Spec: product (users, flow, screens, v1 scope)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§16), including an output-only amendment to `domain-evaluation.md` (R-EV-54 `placement` and `placeOnPage`, AC-EV-50). Revised twice after the architect's review before approval. Screen layouts, visual style, tokens and components belong to `design-system.md` (not written yet); privacy texts, the full "delete all data" screen and the age rating belong to `privacy.md` (not written yet).
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§16), including an output-only amendment to `domain-evaluation.md` (R-EV-54 `placement` and `placeOnPage`, AC-EV-50). Revised twice after the architect's review before approval. Screen layouts, visual style, tokens and components belong to `design-system.md` (not written yet); privacy texts, the full "delete all data" screen and the age rating belong to `privacy.md` (not written yet). Amended 2026-12-02 (draft English texts for `product.a11y.back`, `product.permission.cameraContinue` and `product.a11y.onboardingPage`, asked for by `design-system.md` §10, approved by the user 2026-12-02 in the text-drafts PR).
 
 Related: [02-product.md](../02-product.md) (§2.1–§2.5, P-01…P-16), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-IN-6, R-ST-4, R-STEP-2, R-STEP-3, R-OUT-3, R-OUT-7, OQ-11, AC-18), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; §3, R-CX-10, R-CX-17, R-CX-18, CQ-8), [domain-evaluation.md](domain-evaluation.md) (approved 2026-12-01, amended 2026-12-01; R-EV-3, R-EV-16, R-EV-31, R-EV-37, R-EV-39, R-EV-41…R-EV-46, R-EV-50, R-EV-54, R-EV-66, R-EV-67, EQ-8, EQ-14), [capture.md](capture.md) (approved 2026-12-01; §6, R-CP-3, R-CP-5, R-CP-7…R-CP-28, R-CP-35, R-CP-37, R-CP-40…R-CP-42, R-CP-46, R-CP-51, R-CP-54, R-CP-56…R-CP-60, §14, PQ-3, PQ-7, PQ-9), [gamification.md](gamification.md) (approved 2026-12-01; R-GM-8, R-GM-16, R-GM-27, R-GM-29, R-GM-30, R-GM-37…R-GM-41), [ADR-0002](../adr/0002-expo-managed-workflow.md), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07…C-12 in [01-context.md](../01-context.md). §15 traces every requirement the approved specs place on this spec.
 
@@ -249,7 +249,7 @@ Probe (R-PR-23) → S-07 → camera or picker → S-09 → S-10 → S-11 → rec
 ### 6.2 S-07 Face source
 
 **R-PR-30. Content and actions.** `product.face.title`; "Take a photo" (`product.face.camera`) and "Choose from your photos" (`product.face.gallery`, system photo picker, R-CP-3); `product.face.tips`; `product.face.mirrorNote` (R-CP-5 item 3); the note that the user should have permission to use a photo of someone else (wording from `privacy.md`, capture §14).
-- **Camera permission** (R-CP-56, R-CP-57): the first tap on "Take a photo" shows `capture.permission.cameraWhy` before the system prompt. If denied, S-07 shows `capture.permission.cameraDenied`, the picker and "Open Settings" (`capture.permission.openSettings`). The explanation shows again only when the user taps the camera again.
+- **Camera permission** (R-CP-56, R-CP-57): the first tap on "Take a photo" shows `capture.permission.cameraWhy` before the system prompt, in a dialog with "Continue" (`product.permission.cameraContinue`), which opens the prompt, and "Cancel" (`product.common.cancel`). If denied, S-07 shows `capture.permission.cameraDenied`, the picker and "Open Settings" (`capture.permission.openSettings`). The explanation shows again only when the user taps the camera again.
 - Closing the camera or picker returns quietly to S-07 (R-CP-11).
 - Back → the screen before the flow (S-03, S-06 or S-18), dropping the draft.
 
@@ -518,6 +518,14 @@ No findings, notes, warning, streak line or overlay. A read-only S-17 re-renders
 | `product.a11y.turned` | Turned {degrees} degrees |
 | `product.a11y.canvas` | Step {step} of {steps}. New lines: {lines} |
 | `product.a11y.stepProgress` | Step {step} of {steps}, {passed} passed |
+| `product.a11y.back` | Back |
+| `product.permission.cameraContinue` | Continue |
+| `product.a11y.onboardingPage` | Page {page} of {pages} |
+
+Notes on the last three rows, added 2026-12-02 for `design-system.md` §10 (approved by the user 2026-12-02 in the text-drafts PR):
+- `product.a11y.back` labels the top app bar's back icon button; TalkBack adds the button role.
+- `product.permission.cameraContinue` is the continue button of the camera explanation dialog (R-PR-30) that shows `capture.permission.cameraWhy` and then opens the system prompt; Cancel uses `product.common.cancel`. It has its own key, apart from `product.drawing.continue`, because the meaning differs.
+- `product.a11y.onboardingPage` is the spoken S-02 page indicator. `{page}` and `{pages}` are numbers formatted for the locale; no noun follows a count, so it needs no plural forms. `{pages}` follows `design-system.md` §10 and the `{step}` / `{steps}` pattern of `product.a11y.stepProgress`.
 
 Texts taken from other specs keep their source wording and only gain a key here: `product.face.mirrorNote` (R-CP-5), `product.rating.howRated` (R-CX-18's example), `product.tips.paper` with `product.tips.glare` (R-EV-63, split to stay under 120 characters), `product.tips.surface` and `.wholeSheet` (R-CP-12), `product.confirm.check`, `.turn`, `.scanAgain` (R-CP-22), `product.restart.confirm` (R-CP-28), `product.drawing.checkingLast` (capture §14).
 
