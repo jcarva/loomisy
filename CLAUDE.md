@@ -13,7 +13,7 @@ This repository holds **two things in one public repo**: the **Loomisy app** (Ex
 | `config/` | Project values and guard patterns (`project.json`, `guard.json`) |
 | `docs/` | Context, product, ADRs, specs, backlog, per-cycle evidence |
 | `src/`, `app/` | The Expo app (`app/` = Expo Router routes) |
-| `.github/` | CI workflows (`harness`, `pr-check`) |
+| `.github/` | CI workflows (`harness`, `pr-check`; `app-verify` runs the dependency denylist and `npm run verify`) |
 | `.worktrees/<branch>/` | Git-ignored worktrees of this repo, one per item in progress |
 
 **Protected paths:** `CLAUDE.md`, `.claude/`, `harness/`, `config/`, `.github/`. Only the lead changes them, in a `harness/<slug>` worktree and a harness-only PR ([ADR-0001](docs/adr/0001-single-public-repo.md)).
