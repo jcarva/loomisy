@@ -10,7 +10,7 @@ Loomisy is an Expo app that teaches people to draw heads with the Loomis method,
 |---|---|---|
 | 1 | [01-context.md](01-context.md) | Why this exists, the layout, the hard constraints |
 | 2 | [02-product.md](02-product.md) | The product, the core flow, and the v1 decisions |
-| — | [adr/](adr/) | Decisions: [0001](adr/0001-single-public-repo.md) single public repo, [0002](adr/0002-expo-managed-workflow.md) Expo, [0003](adr/0003-on-device-processing.md) on-device processing, [0004](adr/0004-evidence-in-each-pr.md) evidence in each PR, [0005](adr/0005-harness-port-from-ai-builder.md) harness port |
+| — | [adr/](adr/) | Decisions: [0001](adr/0001-single-public-repo.md) single public repo, [0002](adr/0002-expo-managed-workflow.md) Expo, [0003](adr/0003-on-device-processing.md) on-device processing, [0004](adr/0004-evidence-in-each-pr.md) evidence in each PR, [0005](adr/0005-harness-port-from-ai-builder.md) harness port, [0006](adr/0006-on-device-storage.md) on-device storage |
 
 Developer guide: [dev-setup.md](dev-setup.md) (run the app on your phone).
 
