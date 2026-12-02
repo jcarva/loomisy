@@ -93,7 +93,7 @@ Content (keys that matter):
 
 ```json
 {
-  "cli": { "version": ">= 28.0.0", "appVersionSource": "remote" },
+  "cli": { "version": ">= 27.11.0", "appVersionSource": "remote" },
   "build": {
     "development": { "developmentClient": true, "distribution": "internal", "android": { "buildType": "apk" } },
     "fixture": { "distribution": "internal", "android": { "buildType": "apk" } },
@@ -104,7 +104,7 @@ Content (keys that matter):
 
 - `development`: the development client as an installable APK (the user's phone route).
 - `fixture`: a placeholder, a standalone internal APK with no fixture code yet; LM-059 adds the fixture flag and adapters. Using it before LM-059 builds the ordinary app.
-- `production`: only the user runs it (B10, native.md). `eas-cli` latest is 28.0.0 (checked).
+- `production`: only the user runs it (B10, native.md). `eas-cli` latest is 27.11.0 (corrected 2026-12-02 in fix round 2: the plan first said 28.0.0, which does not exist, and `eas build` refused to run).
 - No `preview` profile: native.md mentions it for agents and CI; the item asks for three profiles, and LM-006 adds what CI needs.
 
 ### TypeScript

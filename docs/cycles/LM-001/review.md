@@ -28,12 +28,16 @@ Two rounds. Round 1: `reviewer` (R1–R12) and `security-reviewer` (SR-1–SR-5)
 | SR-4 | non-blocking | dependency | `package.json` overrides | `react-dom` override unexplained | — | fixed via R11; reason recorded in the PR |
 | SR-5 | non-blocking | dependency | `@parcel/watcher` | Install script not allow-listed | — | accepted: warning is expected; prebuilt binaries are used |
 | SR-6 | non-blocking | security | `docs/dev-setup.md:11` | `.easignore` would replace `.gitignore` for EAS uploads | — | open → hand-off to LM-002 (docs line) |
+| R17 | non-blocking | simplification | `app.json` `extra.router.asyncRoutes.web` | Written back by `eas init` from expo-router's plugin default; web-only, no effect on Android/iOS | Reviewer traced it to `withRouter.js` `normalizeAsyncRoutesProp`; build output is the same with or without it | kept, noted here (a later `app.json` writer would add it back) |
+| R18 | non-blocking | dod | `test/app-config.test.ts` | Nothing pins `extra.eas.projectId`; a re-run `eas init` could silently link another EAS project | — | open → hand-off to LM-002 |
 
-Hand-off to LM-002: R13, R14, R16 and SR-6 are added to its scope note when that cycle starts.
+Fix round 2 (2026-12-02): the manual device step found that `eas.json` required eas-cli `>= 28.0.0`, a version that does not exist (latest is 27.11.0), so `eas build` refused to run. Fixed to `>= 27.11.0`; plan corrected; re-verified (PASS) and re-reviewed (no blocking). `owner: "decarvalhojaelson"` and the project ID in `app.json` are kept by the user's decision at the plan gate (2026-12-02); neither is a secret.
+
+Hand-off to LM-002: R13, R14, R16, R18 and SR-6 are added to its scope note when that cycle starts.
 
 ## Summary
 Blocking found: 3
 Blocking fixed: 3
 Blocking waived: 0
 Blocking open: 0
-Non-blocking: 19
+Non-blocking: 21

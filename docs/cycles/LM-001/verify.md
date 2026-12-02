@@ -118,5 +118,34 @@ My earlier `domain-purity-cases.test.ts` and the fixtures directory are gone. Ev
 ### Criteria status
 
 All as in attempt 1: verify on a clean clone passes and fails on each injected error; purity rule accepts pure and rejects React and `Date`; `harness:check` passes; app-config test passes (the implementer extended it with the permission set, not re-audited line by line here beyond it passing). Manual device criterion: **pending - user**, not marked passed. CI-only and user-only items are unchanged from attempt 1.
+Round 1 result: PASS
+
+## Fix round 2
+
+Re-run 2026-12-02 on the uncommitted changes after the first three commits (PR #16).
+
+### Defect (found during the manual device step)
+
+`eas.json` had `cli.version ">= 28.0.0"`. `eas-cli` 28.0.0 does not exist (latest is 27.11.0), so the user's `eas build` refused to run. The plan had the same wrong number; no automated check could see it, because `verify` never runs the EAS CLI and the `eas.json` test only checks the profiles.
+
+### Fix (uncommitted)
+
+- `eas.json`: `cli.version` changed to `">= 27.11.0"`.
+- `docs/cycles/LM-001/plan.md`: the version number corrected, with a note.
+- `app.json`: written by the user's `eas init --id` (`owner`, `extra.eas.projectId`, `extra.router.asyncRoutes.web: true`), then `npm run format`.
+
+### Results
+
+| Command | Result |
+|---|---|
+| `npm run verify` | exit 0: 4 suites, 55 tests, `format:check` passes (including `app.json`), doctor 20/20, Hermes export passed |
+| `npm run harness:check` | pass: 112 tests, validate-config OK |
+| `test/app-config.test.ts` | 11/11 pass with the `eas init` changes: application ID, minSdkVersion 29, portrait, allowBackup false, no `hasFragileUserData`, permission sets, `eas.json` profiles |
+
+Gap: no test checks that `cli.version` is a real `eas-cli` release (it needs the network or the EAS CLI), so this defect class is caught only by running `eas build`. Not added.
+
+### Manual device check
+
+Still **pending - user**: the user must now run `eas build --profile development --platform android` with the fixed `eas.json`, install the APK, and open the placeholder route with JS served from this machine. Not marked passed.
 
 Result: PASS
