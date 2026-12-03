@@ -46,6 +46,12 @@ describe('resolved app config', () => {
     ).toBe(29);
   });
 
+  it('adds no expo-sqlite or expo-file-system config plugin entry (LM-031)', () => {
+    const names = (exp.plugins ?? []).map((p) => (Array.isArray(p) ? p[0] : p));
+    expect(names).not.toContain('expo-sqlite');
+    expect(names).not.toContain('expo-file-system');
+  });
+
   it('never sets hasFragileUserData', () => {
     expect(JSON.stringify(exp)).not.toContain('hasFragileUserData');
   });
