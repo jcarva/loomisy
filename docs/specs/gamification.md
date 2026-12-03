@@ -1,6 +1,6 @@
 # Spec: gamification (points, step multiplier, levels, daily streak)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review before approval. Amended 2026-12-01 (restart and one-transaction rules, approved with capture.md). Amended 2026-12-02 (`gamification.points.option` plural exemption in R-GM-41 and AC-GM-25, decided by the user with LM-003).
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review before approval. Amended 2026-12-01 (restart and one-transaction rules, approved with capture.md). Amended 2026-12-02 (`gamification.points.option` plural exemption in R-GM-41 and AC-GM-25, decided by the user with LM-003). Amended 2026-12-02 (text key `gamification.state.reset` and the invalid-state exception to R-GM-29 with AC-GM-35, from ADR-0006; a phone date outside 2000–9999 skips only the streak update, R-GM-26 note and AC-GM-34, from the LM-018 plan gate; open questions GQ-14 and GQ-15).
 
 Related: [02-product.md](../02-product.md) (§2.2, P-03, P-04, P-05, P-06, P-07, P-09, P-10), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; R-CX-1, R-CX-10, R-CX-11, R-CX-13, CQ-10), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-STEP-1), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07, C-08, C-10 in [01-context.md](../01-context.md).
 
@@ -171,6 +171,8 @@ The first level-up: level 2 needs 20 points, which a first drawing reaches only 
 
 **R-GM-26. Event time.** The date of a qualifying activity is the local date when the user **submits the step photo** for checking, not when the result arrives. A photo submitted at 23:59:50 that passes at 00:00:03 counts for the earlier date. The drawing record keeps this submit date for a pending attempt (§11).
 
+*Phone date out of range (user, 2026-12-02, LM-018 plan gate).* If the phone's local date at a step pass is outside 2000–9999 (the date range of R-GM-2), for example a clock reset to 1970, the pass is still recorded and points and awards proceed as usual (R-GM-9, R-GM-10); only the streak update is skipped, so the streak state stays unchanged. The caller detects this (`localDateOf` throws, R-GM-2) and never shows an error for it. Which date the record and award then store is open (GQ-14).
+
 **R-GM-27. "Today" stays current.** The app recomputes "today" (through the adapter) when it returns to the foreground and at the next local midnight while a screen that shows the streak is open, so the streak view never shows yesterday's state.
 
 ### 7.2 What counts
@@ -192,7 +194,7 @@ State: `{ current, longest, lastActiveDate }`, with `lastActiveDate` null and `c
 | gap = −1 (time zone moved back, for example flying west) | unchanged | unchanged | unchanged | `ignored` |
 | gap ≤ −2 (the clock was put back, most often to fix a wrong forward clock) | unchanged | unchanged | date | `reanchored` (GQ-7) |
 
-During reconciliation (R-GM-12) the last row is always `ignored`. The same holds for `recordStepPass` called with the option `reconciling: true`: a date earlier than `lastActiveDate` is always `ignored`. Capture uses it for step passes recovered at app start (capture R-CP-27). A missed day resets the streak to 1 at the next activity; there is no protected or rest day in v1 (GQ-6). `longest` never decreases. `recordStepPass` and `awardDrawing` pass `change` on to the caller.
+During reconciliation (R-GM-12) the last row is always `ignored`. The same holds for `recordStepPass` called with the option `reconciling: true`: a date earlier than `lastActiveDate` is always `ignored`. Capture uses it for step passes recovered at app start (capture R-CP-27). A missed day resets the streak to 1 at the next activity; there is no protected or rest day in v1 (GQ-6). `longest` never decreases. The one exception is the invalid-state rebuild ([ADR-0006](../adr/0006-on-device-storage.md) §7): when the stored state is invalid, the awards are rebuilt from the finished drawings still on the phone and the streak restarts at the initial `{ current: 0, longest: 0, lastActiveDate: null }`, with the notice `gamification.state.reset` (R-GM-41). `recordStepPass` and `awardDrawing` pass `change` on to the caller.
 
 **R-GM-30. View.** `viewStreak(streak, today)` gives what the UI shows today, without changing the state:
 
@@ -242,7 +244,7 @@ The app has no server and makes no network call (C-07, P-07), so it cannot know 
 - The state holds no photo, landmark, construction or rating data: only integers, dates and IDs. Whether OS backups include it, and the full data wipe, are `privacy.md` (§11).
 - *Note for the storage design:* each award adds about 100–150 bytes (ID, points, date, versions). A user with thousands of drawings could approach AsyncStorage's per-value limit on Android (about 2 MB by default). Keep awards compact or use SQLite; the architect decides.
 
-**R-GM-32. Loading.** `loadState(raw)` is pure. It takes the parsed stored value and returns a valid state or `'invalid'`. A state is valid when: `stateVersion` is known (older versions are migrated); every award key is a non-empty string and every award has `points` integer ≥ 1, a valid `finishedOn`, integer `gamificationVersion` ≥ 1 and integer `N`; Σ points ≤ `P_MAX`; the streak has integers `0 ≤ current ≤ longest`, and `lastActiveDate` is null exactly when `current` is 0 and otherwise a valid date. A missing value (first run) gives the initial state. What the app does with `'invalid'` (recovery, backup copy, message) belongs to the storage design.
+**R-GM-32. Loading.** `loadState(raw)` is pure. It takes the parsed stored value and returns a valid state or `'invalid'`. A state is valid when: `stateVersion` is known (older versions are migrated); every award key is a non-empty string and every award has `points` integer ≥ 1, a valid `finishedOn`, integer `gamificationVersion` ≥ 1 and integer `N`; Σ points ≤ `P_MAX`; the streak has integers `0 ≤ current ≤ longest`, and `lastActiveDate` is null exactly when `current` is 0 and otherwise a valid date. A missing value (first run) gives the initial state. What the app does with `'invalid'` (recovery, backup copy, message) belongs to the storage design, decided in [ADR-0006](../adr/0006-on-device-storage.md) §7.
 
 **R-GM-33. Version.** `GAMIFICATION_VERSION` is an integer, starting at 1. It covers `MULT_PCT`, the final points formula, `LEVEL_STEP` and the level formula, and the streak rules (R-GM-28, R-GM-29). Any change to one of them bumps it. A change to translation texts only does not.
 
@@ -280,7 +282,7 @@ The app has no server and makes no network call (C-07, P-07), so it cannot know 
 **R-GM-37. Screens** (layout belongs to `product.md` and `design-system.md`):
 - **Choosing N:** each option shows its final points and multiplier, for example "6 steps · ×1.4 · 21 points", plus one line explaining that fewer, bigger steps earn more. The multiplier is formatted from `multPct / 100` with the locale's number formatting (×1.75, ×1.4, ×2).
 - **Finishing a drawing:** "+21 points", the breakdown (base × multiplier), the level progress, a level-up line if the level rose, and the streak with its `change` (for example "New streak started" for `restarted`).
-- **Home or profile:** level, a progress bar with "35 / 80 points to level 5", total points, current streak, longest streak, and the line from R-GM-30.
+- **Home or profile:** level, a progress bar with "35 / 80 points to level 5", total points, current streak, longest streak, and the line from R-GM-30. After an invalid-state rebuild, the home screen shows `gamification.state.reset` once ([ADR-0006](../adr/0006-on-device-storage.md) §7).
 
 **R-GM-38. Honest wording (C-08).** Texts say points come from fixed rules: base points from the head's estimated angle, times a step multiplier. They never use "AI", "smart" or "intelligent".
 
@@ -312,6 +314,9 @@ The app has no server and makes no network call (C-07, P-07), so it cannot know 
 | `gamification.streak.doneToday` | You drew today. |
 | `gamification.streak.notYet` | Pass a step today to keep your streak going. |
 | `gamification.streak.restart` | New streak started. Your longest is {days} days (one: 1 day). |
+| `gamification.state.reset` | Your points were rebuilt from your saved drawings. Your streak starts again. |
+
+`gamification.state.reset` is added to the translation files with the item that shows the notice (LM-033 or LM-048); AC-GM-25 checks it from then on.
 
 ## 11. Requirements on other specs
 
@@ -371,6 +376,8 @@ Domain tests call the functions directly with integers, instants and date string
 | AC-GM-31 | The app config, `package.json` and the generated Android manifest | static check | No `expo-notifications` dependency and no `POST_NOTIFICATIONS` permission |
 | AC-GM-32 | A drawing with N = 6 and stored points 21; steps 1–3 passed on 2026-12-01 and 2026-12-02 (streak (2, 2, 2026-12-02)); restarted on 2026-12-02 | steps 1–6 pass on the new sheet, all submitted on 2026-12-03 | No award exists before the last pass; the award is 21 with `finishedOn` 2026-12-03 and N 6; the streak is (3, 3, 2026-12-03); `reconcileAwards` afterwards awards nothing |
 | AC-GM-33 | Streak (3, 5, 2026-12-05) | `recordStepPass` with date 2026-12-01 and `{ reconciling: true }`; and without the option | With the option: change `ignored`, state unchanged. Without: change `reanchored`, `lastActiveDate` 2026-12-01 (as G1 of AC-GM-16) |
+| AC-GM-34 | App-service test with a fake clock at local 1970-01-01 (and again at 10000-01-01); streak (2, 2, 2026-12-01); a drawing with N = 3, stored points 30, step 1 passed | step 2 is submitted and passes (non-finishing), then step 3 is submitted and passes (finishing) | Both passes are recorded; the drawing is finished and awarded 30 points; the streak stays (2, 2, 2026-12-01); no error is shown (R-GM-26 note) |
+| AC-GM-35 | App test: a stored gamification state that `loadState` rejects; finished drawings "a" (points 21) and "b" (points 14) on the phone | app start, then a second start | Total 35; streak (0, 0, null); the home screen shows `gamification.state.reset` at the first start and not at the second (R-GM-29 note, [ADR-0006](../adr/0006-on-device-storage.md) §7) |
 
 ### Worked point examples (AC-GM-2)
 
@@ -458,6 +465,13 @@ DST rules used: the EU switches on the last Sunday of March and October at 01:00
 | GQ-11 | Unfinished drawings expire for points? | **Never** (R-GM-14) | Whether unfinished drawings are kept at all is `capture.md`. |
 | GQ-12 | Keep `basePoints` in awards | **No** (R-GM-9) | It is face-derived (from the head's pose) and not needed once the points are fixed. |
 | GQ-13 | Restart on a new sheet (adopted from evaluation EQ-8, with capture.md) | **Keep `drawingId`, N and promised points; clear step passes; streak days stay** (R-GM-8). Result, streak and award in one transaction (R-GM-10) | A way out of sheets that can no longer be checked, without losing the promised points. |
+
+### Open questions
+
+| ID | Question | Why it is open | Needed by |
+|---|---|---|---|
+| GQ-14 | When the phone's date is outside 2000–9999 at a pass (R-GM-26 note), which date do `submittedOn`, the step's `passedOn`, `finishedOn` and the award's `finishedOn` store, and how does the finishing pass award points without the streak update (R-GM-11 applies the streak inside `awardDrawing`)? | Capture R-CP-42 and R-GM-2 require a valid date in 2000–9999 for each of them. The user decided the behaviour, not the stored value. | LM-032 |
+| GQ-15 | What does the streak view (R-GM-30, `viewStreak(streak, today)`) show when "today" is outside 2000–9999? | Not covered by the 2026-12-02 decision; the caller must catch the error either way (LM-018 plan). | LM-048 |
 
 ## Sources
 
