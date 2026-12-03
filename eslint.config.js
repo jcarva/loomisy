@@ -34,6 +34,16 @@ const restrictedGlobals = [
   ['__filename', 'no Node globals'],
 ].map(([name, why]) => ({ name, message: `${PURITY}: ${why}.` }));
 
+// Test code never ships: nothing under src/ or app/ may import from test/ (LM-023). ESLint
+// replaces a rule's options per matching block, so this zone is also listed in the domain block.
+const TEST_CODE_ZONE = {
+  target: ['./src', './app'],
+  from: './test',
+  message: 'test code never ships: src/ and app/ must not import from test/.',
+};
+
+const RENDER_RULES = 'test/support/render is deterministic (seeded)';
+
 module.exports = defineConfig([
   globalIgnores([
     'harness/**',
@@ -50,6 +60,22 @@ module.exports = defineConfig([
   ]),
   expoConfig,
   prettierConfig,
+  {
+    // Policy: test support (test/) is imported only from test/ and from test files under src/
+    // (they are not bundled). Non-test files under src/ and every file under app/, test files
+    // included, must never import it: Expo Router bundles all of app/.
+    files: ['src/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    ignores: ['**/*.test.{ts,tsx,js,jsx,mjs,cjs}'],
+    rules: {
+      'import/no-restricted-paths': ['error', { zones: [TEST_CODE_ZONE] }],
+    },
+  },
+  {
+    files: ['app/**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+    rules: {
+      'import/no-restricted-paths': ['error', { zones: [TEST_CODE_ZONE] }],
+    },
+  },
   {
     // Domain purity (R-DET-1). Covers every script extension, so a .js file cannot slip in.
     // LM-002 hand-off: ESLint replaces a rule's option array, it does not merge it. When a later
@@ -73,6 +99,7 @@ module.exports = defineConfig([
         'error',
         {
           zones: [
+            TEST_CODE_ZONE,
             {
               target: './src/domain',
               from: './',
@@ -108,6 +135,34 @@ module.exports = defineConfig([
         {
           selector: "CallExpression[callee.name='require']",
           message: `${PURITY}: no require().`,
+        },
+      ],
+    },
+  },
+  {
+    // The synthetic page renderer must be reproducible: no clock, no unseeded randomness.
+    files: ['test/support/render/**/*.ts'],
+    ignores: ['test/support/render/**/*.test.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'Date', message: `${RENDER_RULES}: no clock.` },
+        { name: 'performance', message: `${RENDER_RULES}: no clock.` },
+        { name: 'crypto', message: `${RENDER_RULES}: use the seeded generator in rng.ts.` },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "MemberExpression[object.name='Math'][property.name='random']",
+          message: `${RENDER_RULES}: no Math.random; use the seeded generator in rng.ts.`,
+        },
+        {
+          selector: "MemberExpression[object.name='Math'][computed=true]",
+          message: `${RENDER_RULES}: no computed access on Math; use Math.name directly.`,
+        },
+        {
+          selector: "*:not(MemberExpression) > Identifier[name='Math']",
+          message: `${RENDER_RULES}: use Math only as Math.<name>; no destructuring (Math.random is banned).`,
         },
       ],
     },
