@@ -1,12 +1,7 @@
 /** Finishing a line: rounding, head coordinates and merging (R-OUT-3, R-OUT-9). */
+import { roundTo } from '../math/round';
 import { degToRad } from './rotation';
 import type { Frame, Polyline, XY } from './types';
-
-/** `Math.round(v * scale) / scale` with -0 turned into 0 (R-OUT-9). */
-export function roundTo(v: number, scale: number): number {
-  const rounded = Math.round(v * scale) / scale;
-  return rounded === 0 ? 0 : rounded;
-}
 
 /** `q = rotCCW(roll)((p - c) / r)` in y-down coordinates (R-OUT-3), unrounded. */
 export function headPoint(frame: Frame, p: XY): XY {
