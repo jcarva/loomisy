@@ -57,6 +57,14 @@ export function assertMode(mode: unknown): asserts mode is ProportionMode {
   }
 }
 
+/** Pairs of R-IN-7: the ends of the eye, nose base and mouth lines. */
+const COINCIDENT_PAIRS = [
+  ['L4', 'L6'],
+  ['L5', 'L7'],
+  ['L8', 'L9'],
+  ['L10', 'L11'],
+] as const;
+
 const isUsablePoint = (p: Point | undefined): p is Point =>
   p !== undefined && Number.isFinite(p.x) && Number.isFinite(p.y);
 
@@ -83,6 +91,12 @@ export function checkInput(input: ConstructionInput): RejectionReason | null {
   }
   if (confidence !== undefined && isBelow(confidence.value, confidence.threshold)) {
     return 'FACE_UNCLEAR';
+  }
+  // 3 (R-IN-7): coincident ends of a landmark line
+  for (const [a, b] of COINCIDENT_PAIRS) {
+    const pa = landmarks[a] as Point;
+    const pb = landmarks[b] as Point;
+    if (isBelow(Math.hypot(pa.x - pb.x, pa.y - pb.y), 1)) return 'FACE_UNCLEAR';
   }
   // 4: edges inclusive
   for (const id of LANDMARK_IDS) {

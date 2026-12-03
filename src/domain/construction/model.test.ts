@@ -3,6 +3,8 @@ import {
   canonicalJawY,
   chinCorner,
   chinPoint,
+  EYE_LOWER_SAGITTA,
+  EYE_UPPER_SAGITTA,
   hairlineOnCentre,
   JAW_Z,
   jawAngle,
@@ -30,6 +32,7 @@ describe('canonical model (R-MOD-1)', () => {
     expect(JAW_Z).toBe(-1 / 6);
     expect(PHI_EAR_DEG).toBe(30);
     expect(NOSE_HALF).toBe(1 / 3);
+    expect([EYE_UPPER_SAGITTA, EYE_LOWER_SAGITTA]).toEqual([0.2, 0.12]);
   });
 
   it('model X points to the subject left', () => {

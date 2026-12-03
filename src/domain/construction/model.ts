@@ -20,6 +20,10 @@ export const JAW_Z = -1 / 6;
 export const PHI_EAR_DEG = 30;
 export const NOSE_HALF = 1 / 3;
 
+/** Eye arc sagitta as a fraction of the corner distance (R-ST-2; tuned under OQ-9). */
+export const EYE_UPPER_SAGITTA = 0.2;
+export const EYE_LOWER_SAGITTA = 0.12;
+
 /** Clamp ranges of R-MOD-5. */
 export const T_RANGE = Object.freeze({ min: 0.5, max: 0.85 });
 export const W_C_RANGE = Object.freeze({ min: 0.3, max: 0.8 });

@@ -1,4 +1,4 @@
-/** Input and result types of the construction fit (R-IN-1, R-IN-2, R-IN-4, R-OUT-2). */
+/** Input and result types of the construction (R-IN-1, R-IN-2, R-IN-4, R-OUT-1...R-OUT-3). */
 
 /** A point in image pixels (origin top left, x right, y down). */
 export type Point = { readonly x: number; readonly y: number };
@@ -109,3 +109,78 @@ export const REJECTION_REASONS: readonly RejectionReason[] = Object.freeze([
 export type FitResult =
   | { readonly ok: false; readonly reason: RejectionReason }
   | { readonly ok: true; readonly model: LoomisModel };
+
+/** The ten stages S1...S10 in order (R-ST-3). */
+export type StageId =
+  | 'ball'
+  | 'sidePlane'
+  | 'centreLine'
+  | 'browLine'
+  | 'thirds'
+  | 'chin'
+  | 'jaw'
+  | 'ears'
+  | 'eyes'
+  | 'noseMouth';
+
+/** The 22 line IDs of R-ST-6. `.l` is the subject's left (model +x), `.r` the right. */
+export type LineId =
+  | 'ball.outline'
+  | 'side.oval.l'
+  | 'side.oval.r'
+  | 'side.earLine.l'
+  | 'side.earLine.r'
+  | 'centre.ball'
+  | 'centre.face'
+  | 'browLine.ball'
+  | 'browLine.side.l'
+  | 'browLine.side.r'
+  | 'hairline.ball'
+  | 'noseLine.ball'
+  | 'noseLine.face'
+  | 'chin.line'
+  | 'jaw.l'
+  | 'jaw.r'
+  | 'ear.l'
+  | 'ear.r'
+  | 'eye.l'
+  | 'eye.r'
+  | 'nose.base'
+  | 'mouth.line';
+
+export type LineRole = 'construction' | 'guide';
+
+/** An `[x, y]` point. */
+export type XY = readonly [number, number];
+export type Polyline = readonly XY[];
+
+export interface ConstructionLine {
+  readonly id: LineId;
+  readonly stageId: StageId;
+  readonly role: LineRole;
+  /** `construction.line.<id>` (R-ST-6). */
+  readonly nameKey: string;
+  readonly closed: boolean;
+  /** Image pixels, rounded to 0.01 (R-OUT-9). */
+  readonly segments: readonly Polyline[];
+  /** `q = rotCCW(roll)((p - c) / r)`, rounded to 1e-4 (R-OUT-3). */
+  readonly segmentsHead: readonly Polyline[];
+}
+
+export interface ConstructionStage {
+  readonly id: StageId;
+  /** `construction.stage.<id>.title`. */
+  readonly titleKey: string;
+  /** `construction.stage.<id>.instruction`. */
+  readonly instructionKey: string;
+  /** Present lines only, in catalogue order (R-OUT-4). */
+  readonly lines: readonly ConstructionLine[];
+}
+
+export type ConstructResult =
+  | { readonly ok: false; readonly reason: RejectionReason; readonly messageKey: string }
+  | {
+      readonly ok: true;
+      readonly model: LoomisModel;
+      readonly stages: readonly ConstructionStage[];
+    };

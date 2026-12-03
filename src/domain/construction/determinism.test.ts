@@ -5,6 +5,7 @@ import {
   arbValidPose,
 } from '../../../test/support/construction/arbitraries';
 import { defaultFace, syntheticInput } from '../../../test/support/construction/synthetic';
+import { construct } from './construct';
 import { fitConstruction } from './fit';
 
 const SEED = 20261202;
@@ -31,9 +32,31 @@ describe('R-DET-2: determinism', () => {
           const b = fitConstruction(input, { proportionMode: mode });
           expect(a).toStrictEqual(b);
           expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+          const c1 = construct(input, { proportionMode: mode });
+          const c2 = construct(input, { proportionMode: mode });
+          expect(c1).toStrictEqual(c2);
+          expect(JSON.stringify(c1)).toBe(JSON.stringify(c2));
         },
       ),
       { seed: SEED, numRuns: RUNS },
     );
+  });
+});
+
+describe('R-DET-1: construct does not change a frozen input', () => {
+  const deepFreeze = <T>(value: T): T => {
+    if (value && typeof value === 'object') {
+      Object.values(value).forEach(deepFreeze);
+      Object.freeze(value);
+    }
+    return value;
+  };
+
+  it('neither throws nor mutates', () => {
+    const input = deepFreeze(syntheticInput(defaultFace({ yaw: 12, pitch: -4, roll: 6 })));
+    const before = JSON.stringify(input);
+    const res = construct(input);
+    expect(res.ok).toBe(true);
+    expect(JSON.stringify(input)).toBe(before);
   });
 });

@@ -1,6 +1,6 @@
 # Spec: domain-construction (the Loomis head construction)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved one by one; open questions decided (§12). Approval notes: §1–3 (2026-12-01; "tilt" in P-02 confirmed as pitch, up/down), §4 (2026-12-01; limit values open until OQ-2, OQ-3, OQ-6), §5 (2026-12-01; the model; numeric values to be tuned once under OQ-9), §6 (2026-12-01; instruction wording open under OQ-12, features under OQ-10), §7 (2026-12-01), §8–9 (2026-12-01), §10 (2026-12-01; AC-12 covers roll, AC-17 scoped to stage texts). Amended 2026-12-02 (draft English texts for the stage title and instruction keys, R-ST-4, and the line names, R-ST-6, approved by the user 2026-12-02 in the text-drafts PR). Amended 2026-12-02 (R-MOD-6 returns the residual with every accepted result, and Appendix C's bound is H − B ≥ 0.539; from the LM-013 review).
+> Status: **approved by the user, 2026-12-01.** All sections approved one by one; open questions decided (§12). Approval notes: §1–3 (2026-12-01; "tilt" in P-02 confirmed as pitch, up/down), §4 (2026-12-01; limit values open until OQ-2, OQ-3, OQ-6), §5 (2026-12-01; the model; numeric values to be tuned once under OQ-9), §6 (2026-12-01; instruction wording open under OQ-12, features under OQ-10), §7 (2026-12-01), §8–9 (2026-12-01), §10 (2026-12-01; AC-12 covers roll, AC-17 scoped to stage texts). Amended 2026-12-02 (draft English texts for the stage title and instruction keys, R-ST-4, and the line names, R-ST-6, approved by the user 2026-12-02 in the text-drafts PR). Amended 2026-12-02 (R-MOD-6 returns the residual with every accepted result, and Appendix C's bound is H − B ≥ 0.539; from the LM-013 review). Amended 2026-12-02 (any line whose image points have fewer than 2 distinct points after rounding and merging is omitted, R-MOD-8, which covers the brow chords near the front view and the far jaw viewed along J→C; coincident eye corners, nose wings or mouth corners are rejected as `FACE_UNCLEAR`, R-IN-7 and R-IN-4 check 3; decided by the user 2026-12-02 in LM-014).
 
 Related: [02-product.md](../02-product.md) (P-01, P-02, P-04, P-16), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07–C-09 in [01-context.md](../01-context.md).
 
@@ -103,7 +103,7 @@ The adapter also:
 |---|---|---|
 | 1 | `faceCount` = 0 | `NO_FACE` |
 | 2 | `faceCount` > 1 and no clear main face: some other face is at least half the size of the largest (by glabella-to-chin distance; the adapter reports each face's size). With one clear main face, the largest face is used. | `MULTIPLE_FACES` |
-| 3 | A required landmark is missing and cannot be derived, or `confidence` is given and below the adapter's threshold | `FACE_UNCLEAR` |
+| 3 | A required landmark is missing and cannot be derived, or `confidence` is given and below the adapter's threshold, or the two points of a pair in R-IN-7 are closer than 1 px | `FACE_UNCLEAR` |
 | 4 | A required landmark lies outside the image | `FACE_CUT_OFF` |
 | 5 | Glabella-to-chin distance < `MIN_FACE_FRACTION` × the image's shorter side, or < `MIN_FACE_PX` | `FACE_TOO_SMALL` |
 | 6 | \|yaw\| > `YAW_MAX` | `TURNED_TOO_FAR` |
@@ -125,6 +125,17 @@ The adapter also:
 Roll is an exact in-plane rotation, so the geometry works at any roll. `ROLL_MAX` is a product limit only, not a geometric one.
 
 **R-IN-6.** A rejection returns the reason code and a translation key for a short, friendly message (P-09). Example for `TURNED_TOO_FAR`: "This face is turned too far to the side. Try a photo where you can see both eyes clearly." No construction is returned.
+
+**R-IN-7. Coincident landmarks.** Part of check 3 (R-IN-4). The input is rejected with `FACE_UNCLEAR` if the two points of any pair below are closer than 1 px (distance < 1 − `EPS`, R-DET-3). Exactly 1 px apart is accepted.
+
+| Pair | Line it defines |
+|---|---|
+| L4, L6 (right eye outer and inner corner) | `eye.r` |
+| L5, L7 (left eye outer and inner corner) | `eye.l` |
+| L8, L9 (right and left nose wing, the ends of the nose base) | `nose.base` |
+| L10, L11 (right and left mouth corner, the ends of the mouth line) | `mouth.line` |
+
+Consequence: the ends of each S9 and S10 line are at least 1 px apart, so they stay distinct after rounding (R-OUT-9) and merging (Appendix B). With R-MOD-8, every accepted face has at least one present line in every stage, S9 and S10 included.
 
 ## 5. Model
 
@@ -200,13 +211,19 @@ The hairline stays canonical, because no common landmark set marks it.
 | `ball.outline` | Always. It is an image-space circle (c, r), drawn whole. |
 | Lines on the ball (`centre.ball`, `browLine.ball`, `hairline.ball`, `noseLine.ball`) | Only the parts where the turned ball normal has z > EPS. Lines between the side planes stop at \|x\| = d. |
 | Lines on the face plane (`centre.face`, `noseLine.face`, `chin.line`) | Always, whole. |
-| Near side oval, ear line and brow chord | Always. |
+| Near side oval, ear line and brow chord | Always, except a degenerate line (R-MOD-8). |
 | Far side oval, ear line and brow chord | Only if \|yaw\| ≤ `SIDE_FAR_MAX` (5°). |
-| Near ear and jaw | Always. |
+| Near ear and jaw | Always. Neither can be degenerate (R-MOD-8). |
 | Far ear | Only if \|yaw\| ≤ `EAR_FAR_MAX` (15°). |
-| Far jaw | Only if \|yaw\| ≤ `JAW_FAR_MAX` (25°). |
+| Far jaw | Only if \|yaw\| ≤ `JAW_FAR_MAX` (25°), except a degenerate line (R-MOD-8). |
 
 Hidden parts are left out. There are no dashed hidden lines in v1. Overlap by the nose or cheek is not modelled beyond the cut-offs above.
+
+**R-MOD-8. Degenerate lines.** Any line whose image points have fewer than 2 distinct points after rounding (R-OUT-9) and merging (Appendix B) is omitted (R-OUT-4). Within the pose limits this happens only in windows of a few thousandths of a degree: about 0.002° at r = 300 px, and the window grows as 1/r. There are two cases:
+- `browLine.side.{l,r}` near the exact front view (\|yaw\| and \|pitch\| both inside the window), where the chord projects to one point. `browLine.ball` is always present, so S4 still has a line.
+- The far `jaw.{l,r}` when the view runs along J − C, so the segment J → C projects to one point. With canonical proportions this is near \|yaw\| ≈ 23° and \|pitch\| ≈ 15°. The near jaw never collapses: turning toward its side only moves J − C further off the view direction. So S7 still has a line.
+
+No other line can collapse for an accepted face; S9 and S10 lines are kept apart by R-IN-7. Step planning (LM-015) and the evaluation treat an omitted line as nothing to draw or check for that step.
 
 ## 6. Stages
 
@@ -332,7 +349,7 @@ The construction does not depend on N.
 - `segments` is a list of polylines of `[x, y]` image points. Visibility can split a line into several polylines.
 - `segmentsHead` holds the same points in head-normalised coordinates, rounded to 1e-4: `q = rotCCW(roll)((p − c)/r)`. That is the offset from the ball centre in ball radii, with roll removed, and with y still pointing down.
 
-**R-OUT-4. Hidden lines.** A line with no visible part for this pose is left out of `lines`, `newLineIds` and `targetLineIds`.
+**R-OUT-4. Hidden lines.** A line with no visible part for this pose, or with fewer than 2 distinct points after rounding and merging (R-MOD-8), is left out of `lines`, `newLineIds` and `targetLineIds`. Downstream (LM-015 step plan, evaluation), a missing line means nothing to draw or check.
 
 **R-OUT-5. Alignment anchors.** The evaluation spec may use `ball.outline`, `centre.ball` and `centre.face` to line a drawing up with the target. These three lines are present for every valid pose.
 
@@ -380,13 +397,14 @@ Tests use two kinds of input:
 | AC-9 | yaw = pitch = roll = 0 | `construct` | Both ears are drawn. Their outer edges lie 0.85–1.0 r from c horizontally. |
 | AC-10 | yaw = 15° vs 15.01°, and 45° | `construct` | Far ear drawn at 15°; not drawn at 15.01° or 45°. The far jaw follows the same pattern at 25°. |
 | AC-11 | Each rejection case in R-IN-4 | `construct` | The matching reason code. When several fail, the first in table order wins. |
+| AC-11b | Otherwise valid input; in turn L4 = L6, L5 = L7, L8 = L9 and L10 = L11 (R-IN-7); then each of these pairs exactly 1 px apart | `construct` | Each coincident pair gives `FACE_UNCLEAR`. At 1 px apart the input is accepted, and `eye.r`, `eye.l`, `nose.base` and `mouth.line` are present. |
 | AC-12 | \|yaw\| = `YAW_MAX`, \|pitch\| = `PITCH_MAX` and \|roll\| = `ROLL_MAX` exactly | `construct` | Not rejected for pose |
 | AC-13 | Every N in 3–10 | `planSteps` | The steps cover S1–S10 exactly once, in order, as in R-STEP-1. The partition for N+1 refines the one for N. |
 | AC-14 | N = 6 | `planSteps` | Steps are [S1 S2] [S3 S4] [S5 S6] [S7 S8] [S9] [S10] |
 | AC-15 | Any N, any step k | `planSteps` | targetLineIds(k) = targetLineIds(k−1) ∪ newLineIds(k). The new lines of different steps never overlap. |
 | AC-16 | The same input run twice; then `planSteps` with every N | — | Identical output. The union of every step's new lines is the same for every N. |
 | AC-17 | The English translation file | scanned | Every stage title and instruction exists and is ≤ 140 characters. No stage title or instruction matches `/\b(ai\|smart\|intelligen\w*)\b/i`. (Other app text may honestly say "rule-based, not AI"; the app-wide wording rule C-08 is checked in review.) |
-| AC-18 | Property test: random valid poses, canonical and clamped-extreme proportions | `construct` + `planSteps(N)` for all N | No NaN. Every point lies within the image extended by r on each side. Every step has at least one present new line. The set of rule-hidden lines is exactly the set R-MOD-7 gives for the pose. |
+| AC-18 | Property test: random valid poses, canonical and clamped-extreme proportions | `construct` + `planSteps(N)` for all N | No NaN. Every point lies within the image extended by r on each side. Every step has at least one present new line. The set of absent lines is exactly the set R-MOD-7 gives for the pose, plus any degenerate line under R-MOD-8. |
 | AC-19 | Fixtures from generated faces | `construct` | `browLine.ball`, `noseLine.face` and `chin.line` pass within 0.05 r of L1, L2 and L3. At \|yaw\| ≤ 5°, c is within 0.1 r horizontally of the midpoint of L17 and L18. |
 
 The backlog item settles whether fixtures exist at ±45° yaw and ±20° pitch, and how they are made.
@@ -461,6 +479,8 @@ Angles step by 2°. Every arc includes its exact end angles. A closed curve runs
 - A point on the ball is visible when its turned normal has z > EPS.
 - Between two samples where visibility changes, the crossing is found by bisection on θ with 30 iterations. The crossing point is added as a segment end.
 - A segment with fewer than 2 points is dropped.
+- After rounding, a point equal to the previous point is dropped from `segments` and `segmentsHead`.
+- A line with fewer than 2 distinct points after rounding and merging is omitted (R-MOD-8).
 
 **Back-projection.** Under orthographic projection, a pixel and a known model plane give a 2×2 linear system. The planes used are the face plane, and the side plane, which is used only when \|sin yaw\| > 0.2, so the system is well conditioned. The face-plane normal always has z ≥ cos 45° · cos 20° ≈ 0.66.
 
