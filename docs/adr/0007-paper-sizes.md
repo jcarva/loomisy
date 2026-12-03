@@ -1,6 +1,6 @@
 # ADR-0007: Paper sizes and the default by region
 
-- **Status:** Proposed (architect, 2026-12-02). The user accepts it at the PR. S item, no plan gate ([LM-009 plan](../cycles/LM-009/plan.md)).
+- **Status:** Accepted (user, 2026-12-02, by merging PR #29). S item, no plan gate ([LM-009 plan](../cycles/LM-009/plan.md)).
 - **Answers:** [capture.md](../specs/capture.md) §18 item 2 and [domain-evaluation.md](../specs/domain-evaluation.md) §19 item 3 (EQ-16).
 - **Related:** [ADR-0006](0006-on-device-storage.md) (the `settings` table that holds `paperDefault`).
 

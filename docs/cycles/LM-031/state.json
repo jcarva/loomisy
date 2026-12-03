@@ -1,0 +1,27 @@
+{
+  "id": "LM-031",
+  "title": "Storage foundation: database, file store, write queue and settings",
+  "issue": "35",
+  "pr": "40",
+  "size": "L",
+  "started": "2026-12-03T01:35:56.280Z",
+  "closed": "2026-12-03T02:49:26.183Z",
+  "minutes": 73,
+  "agents": [
+    "implementer",
+    "release",
+    "tester"
+  ],
+  "verifyFirstTry": "FAIL",
+  "ciFirstTry": "no",
+  "fixRounds": 0,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 13
+  },
+  "tokens": 460224
+}

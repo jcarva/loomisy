@@ -1,6 +1,6 @@
 # LM-023 — Synthetic page renderer: core
 
-- **Status:** in progress (#26)
+- **Status:** done (#26, PR #33)
 - **Type:** test-data
 - **Size:** L
 - **Depends on:** LM-001

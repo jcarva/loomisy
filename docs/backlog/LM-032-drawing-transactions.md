@@ -3,7 +3,7 @@
 - **Status:** todo
 - **Type:** feature
 - **Size:** L
-- **Depends on:** LM-019, LM-020, LM-031
+- **Depends on:** LM-019, LM-020, LM-031, LM-040
 - **Specs:** capture.md R-CP-8 (record creation), R-CP-10, R-CP-23 (submit, steps 1–3), R-CP-25, R-CP-39, R-CP-47, R-CP-48; gamification.md R-GM-7, R-GM-10, R-GM-26, R-GM-31, R-GM-32; domain-complexity.md R-CX-1; domain-evaluation.md R-EV-60…R-EV-62; AC-CP-8 (crash part), AC-CP-11, AC-CP-12, AC-CP-13, AC-CP-17 (these transactions), AC-CP-42, AC-CP-43, AC-CX-13, AC-EV-16, AC-GM-19
 
 ## Goal
@@ -30,3 +30,4 @@ Schema v1 for records, attempts and the gamification state, and the three writes
 
 - Uses a fake evaluator; the real `evaluateStep` is wired in LM-038.
 - Split on the architect's advice (2026-12-02); the other transactions are LM-073.
+- Waits for LM-040 (2026-12-02, LM-031 review finding S-4): the R-PV-22 device-transfer rules (`dataExtractionRules`) must be in place before drawing or face-derived data is stored.

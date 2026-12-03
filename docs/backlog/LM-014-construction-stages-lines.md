@@ -1,6 +1,6 @@
 # LM-014 — Construction: stages, lines and output
 
-- **Status:** in progress (#34)
+- **Status:** done (#34, PR #41)
 - **Type:** feature
 - **Size:** L
 - **Depends on:** LM-013, LM-003

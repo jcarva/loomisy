@@ -1,6 +1,6 @@
 # ADR-0006: On-device storage
 
-- **Status:** Proposed (architect, 2026-12-02). The user accepts it at the PR. Plan approved by the user on 2026-12-02 ([LM-008 plan](../cycles/LM-008/plan.md)).
+- **Status:** Accepted (user, 2026-12-02, by merging PR #23). Plan approved by the user on 2026-12-02 ([LM-008 plan](../cycles/LM-008/plan.md)).
 - **Supersedes:** the Storage row of [ADR-0002](0002-expo-managed-workflow.md) (MMKV, `expo-secure-store`) for all v1 data.
 - **Amends:** [ADR-0003](0003-on-device-processing.md), Decision bullet 2 (retention) and Consequence bullet 2 (backup), with the wording of [privacy.md](../specs/privacy.md) §12 rows 1 and 3.
 

@@ -1,0 +1,30 @@
+{
+  "id": "LM-001",
+  "title": "App scaffold and local verify",
+  "issue": "15",
+  "pr": "16",
+  "size": "L",
+  "started": "2026-12-02T19:25:57.249Z",
+  "closed": "2026-12-03T02:49:23.292Z",
+  "minutes": 443,
+  "agents": [
+    "architect",
+    "implementer",
+    "tester",
+    "security-reviewer",
+    "reviewer",
+    "release"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 2,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 3,
+    "fixed": 3,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 22
+  },
+  "tokens": 1980671
+}

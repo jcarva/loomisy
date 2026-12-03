@@ -55,12 +55,12 @@ One file per item, `LM-NNN-<slug>.md` ([ADR-0004](../adr/0004-evidence-in-each-p
 | 33 | [LM-020](LM-020-drawing-record.md) | Drawing record and its state machine | feature | M | LM-015, LM-016, LM-017, LM-022 |
 | 34 | [LM-021](LM-021-capture-pure-functions.md) | Capture pure functions: paper, orientation, page checks, pending file, clean-up plan | feature | L | LM-009, LM-020 |
 | 35 | [LM-031](LM-031-storage-foundation.md) | Storage foundation: database, file store, write queue and settings | feature | L | LM-001, LM-008 |
-| 36 | [LM-032](LM-032-drawing-transactions.md) | Drawing and gamification tables: create, submit, record result | feature | L | LM-019, LM-020, LM-031 |
-| 37 | [LM-073](LM-073-drawing-transactions-restart.md) | Drawing transactions: drop pending, restart, paper | feature | M | LM-032 |
-| 38 | [LM-033](LM-033-start-sequence-recovery.md) | Start sequence, recovery and the check queue | feature | L | LM-021, LM-073 |
-| 39 | [LM-034](LM-034-delete-and-delete-all.md) | Delete a drawing and delete all data | feature | M | LM-033 |
-| 40 | [LM-035](LM-035-landmark-adapter.md) | Landmark adapter | feature | L | LM-012, LM-014 |
-| 41 | [LM-040](LM-040-android-privacy-hardening.md) | Android privacy hardening: backups, recents, logs and prebuild checks | feature | M | LM-002, LM-010 |
+| 36 | [LM-040](LM-040-android-privacy-hardening.md) | Android privacy hardening: backups, recents, logs and prebuild checks | feature | M | LM-002, LM-010 |
+| 37 | [LM-032](LM-032-drawing-transactions.md) | Drawing and gamification tables: create, submit, record result | feature | L | LM-019, LM-020, LM-031, LM-040 |
+| 38 | [LM-073](LM-073-drawing-transactions-restart.md) | Drawing transactions: drop pending, restart, paper | feature | M | LM-032 |
+| 39 | [LM-033](LM-033-start-sequence-recovery.md) | Start sequence, recovery and the check queue | feature | L | LM-021, LM-073 |
+| 40 | [LM-034](LM-034-delete-and-delete-all.md) | Delete a drawing and delete all data | feature | M | LM-033 |
+| 41 | [LM-035](LM-035-landmark-adapter.md) | Landmark adapter | feature | L | LM-012, LM-014 |
 | 42 | [LM-036](LM-036-face-photo-flow.md) | Face photo flow and drawing creation | feature | L | LM-016, LM-017, LM-030, LM-032, LM-035, LM-040 |
 | 43 | [LM-074](LM-074-redraw-service.md) | Draw the same face again (service) | feature | S | LM-036 |
 | 44 | [LM-037](LM-037-scanner-and-step-photos.md) | Page scanner adapter and availability probe | feature | M | LM-010, LM-033 |
@@ -115,7 +115,7 @@ C  evaluation:            LM-022 + LM-023 core ─ LM-024 ink ─┬─ LM-025 b
                                                             ├─ LM-058 early paper (+LM-010) ──┘ (gates LM-026, LM-027)
                                                             └─ LM-030 image spike ─ LM-039 port (conditional)
 Spikes:   LM-010 scanner (reference phone) · LM-007 ─ LM-011 fixtures ∥ LM-012 landmarks ─ LM-035 adapter
-Storage:  LM-008 ─ LM-031 ─ LM-032 (+LM-019, LM-020) ─ LM-073 ─ LM-033 start (+LM-021) ─ LM-034 delete
+Storage:  LM-008 ─ LM-031 ─ LM-032 (+LM-019, LM-020, LM-040) ─ LM-073 ─ LM-033 start (+LM-021) ─ LM-034 delete
 Capture:  LM-035 + LM-032 + LM-030 + LM-040 ─ LM-036 face flow ─ LM-074 redraw
           LM-010 + LM-033 ─ LM-037 scanner/probe ─ LM-075 processing (+LM-021, LM-030) ─ LM-038 checks (+LM-028)
 UI base:  LM-003 + LM-004 ─ LM-042 ─ LM-043, LM-044, LM-045, LM-046 (+LM-070) ;  LM-045 + LM-035 ─ LM-041 constants ADR
@@ -137,7 +137,7 @@ The WIP limit is **3 open PRs**, docs PRs included. In practice the pace is set 
 | **After LM-001** | LM-003, LM-013, LM-023 (renderer core); then LM-005, LM-004, LM-022, the rest of LM-002. |
 | **Spikes, as early as slots allow** | LM-010 first (names the reference phone); LM-012 right after LM-007 (LM-011 in parallel); LM-058 after LM-010 and LM-024; LM-030 after LM-024. |
 | **Priority streams** | A (LM-014 → LM-015 → LM-016 → LM-017 → LM-020 → LM-021, LM-072) and C (LM-024 → LM-025 → … → LM-029). |
-| **When PRs close** | B (LM-018 → LM-019) and storage (LM-031 → LM-032 → LM-073 → LM-033 → LM-034); LM-006, LM-040. |
+| **When PRs close** | B (LM-018 → LM-019) and storage (LM-031 → LM-040 → LM-032 → LM-073 → LM-033 → LM-034); LM-006. |
 | **UI base, after LM-058** | LM-042 → LM-043, LM-044, LM-045, LM-046. |
 | **Integration** | LM-035 → LM-036 → LM-074; LM-037 → LM-075 → LM-038; LM-041. |
 | **Screens** | LM-047 → LM-048 → (LM-049 ∥ LM-050) → LM-051 → LM-052 → LM-053 → (LM-054 ∥ LM-055); LM-056 → LM-057; LM-062. |

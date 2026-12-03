@@ -1,0 +1,27 @@
+{
+  "id": "LM-003",
+  "title": "Translations setup and the approved English texts",
+  "issue": "22",
+  "pr": "28",
+  "size": "M",
+  "started": "2026-12-02T21:41:29.376Z",
+  "closed": "2026-12-03T02:49:23.802Z",
+  "minutes": 308,
+  "agents": [
+    "implementer",
+    "analyst",
+    "tester"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 12
+  },
+  "tokens": 140408
+}

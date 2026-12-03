@@ -1,6 +1,6 @@
 # LM-013 — Construction: input checks and model fit
 
-- **Status:** in progress (#19)
+- **Status:** done (#19, PR #32)
 - **Type:** feature
 - **Size:** L
 - **Depends on:** LM-001

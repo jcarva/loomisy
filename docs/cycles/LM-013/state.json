@@ -1,0 +1,27 @@
+{
+  "id": "LM-013",
+  "title": "Construction: input checks and model fit",
+  "issue": "19",
+  "pr": "32",
+  "size": "L",
+  "started": "2026-12-02T21:34:06.232Z",
+  "closed": "2026-12-03T02:49:25.355Z",
+  "minutes": 315,
+  "agents": [
+    "tester",
+    "architect",
+    "release"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 6
+  },
+  "tokens": 252180
+}
