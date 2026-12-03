@@ -4,6 +4,7 @@ import {
   arbFrame,
   arbProportions,
   arbValidPose,
+  CLAMPED_PROPORTIONS,
 } from '../../../test/support/construction/arbitraries';
 import {
   accepted,
@@ -341,12 +342,6 @@ function isDegenerateSegment(res: Accepted, id: LineId): boolean {
 const SEGMENTS = [...CHORDS, 'jaw.l', 'jaw.r'] as LineId[];
 
 describe('AC-18 (construct part): property over poses, frames and proportions', () => {
-  const CLAMPED: { tN: number; tC: number; wC: number; jaw: { y: number; z: number } } = {
-    tN: 0.95,
-    tC: 0.4,
-    wC: 0.9,
-    jaw: { y: -1.1, z: -1 / 3 },
-  };
   const expectedAbsent = (yaw: number): Set<LineId> => {
     const absent = new Set<LineId>();
     const far = yaw > EPS ? 'l' : yaw < -EPS ? 'r' : null;
@@ -368,7 +363,7 @@ describe('AC-18 (construct part): property over poses, frames and proportions', 
       fc.property(
         arbValidPose(),
         arbFrame(),
-        fc.oneof(arbProportions(), fc.constant(CLAMPED)),
+        fc.oneof(arbProportions(), fc.constant(CLAMPED_PROPORTIONS)),
         fc.constantFrom(...MODES),
         (pose, { c, r }, proportions, mode) => {
           const res = construct(syntheticInput({ ...defaultFace(pose), c, r, proportions }), {
