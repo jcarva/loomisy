@@ -1,0 +1,23 @@
+{
+  "id": "LM-009",
+  "title": "Decide paper sizes and Letter regions",
+  "issue": "25",
+  "pr": "29",
+  "size": "S",
+  "started": "2026-12-02T22:05:48.790Z",
+  "closed": "2026-12-03T02:49:25.187Z",
+  "minutes": 284,
+  "agents": [],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 6
+  },
+  "tokens": 0
+}

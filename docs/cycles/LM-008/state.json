@@ -1,0 +1,29 @@
+{
+  "id": "LM-008",
+  "title": "Decide on-device storage and amend ADR-0003",
+  "issue": "17",
+  "pr": "23",
+  "size": "M",
+  "started": "2026-12-02T21:28:05.707Z",
+  "closed": "2026-12-03T02:49:24.919Z",
+  "minutes": 321,
+  "agents": [
+    "architect",
+    "tester",
+    "reviewer",
+    "release",
+    "security-reviewer"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 0,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 4,
+    "fixed": 4,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 14
+  },
+  "tokens": 836537
+}

@@ -1,0 +1,28 @@
+{
+  "id": "LM-022",
+  "title": "Evaluation: result types, score and placeOnPage",
+  "issue": "20",
+  "pr": "24",
+  "size": "M",
+  "started": "2026-12-02T21:35:12.933Z",
+  "closed": "2026-12-03T02:49:25.822Z",
+  "minutes": 314,
+  "agents": [
+    "architect",
+    "release",
+    "reviewer",
+    "implementer"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 9
+  },
+  "tokens": 1012931
+}

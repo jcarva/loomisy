@@ -1,6 +1,6 @@
 # LM-004 — Design tokens module
 
-- **Status:** in progress (#36)
+- **Status:** done (#36, PR #38)
 - **Type:** feature
 - **Size:** M
 - **Depends on:** LM-001

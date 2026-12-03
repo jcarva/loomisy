@@ -1,6 +1,6 @@
 # LM-008 — ADR: on-device storage, with the ADR-0003 retention and backup amendment
 
-- **Status:** in progress (#17)
+- **Status:** done (#17, PR #23)
 - **Type:** adr
 - **Size:** M
 - **Depends on:** —

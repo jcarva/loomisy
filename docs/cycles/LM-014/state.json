@@ -1,0 +1,29 @@
+{
+  "id": "LM-014",
+  "title": "Construction: stages, lines and output",
+  "issue": "34",
+  "pr": "41",
+  "size": "L",
+  "started": "2026-12-03T01:35:56.238Z",
+  "closed": "2026-12-03T02:49:25.499Z",
+  "minutes": 73,
+  "agents": [
+    "security-reviewer",
+    "analyst",
+    "reviewer",
+    "implementer",
+    "tester"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 1,
+    "fixed": 1,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 8
+  },
+  "tokens": 405945
+}

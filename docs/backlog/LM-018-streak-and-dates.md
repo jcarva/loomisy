@@ -1,6 +1,6 @@
 # LM-018 — Streak, local dates and the clock adapter
 
-- **Status:** in progress (#27)
+- **Status:** done (#27, PR #39)
 - **Type:** feature
 - **Size:** M
 - **Depends on:** LM-001

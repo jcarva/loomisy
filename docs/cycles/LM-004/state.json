@@ -1,0 +1,29 @@
+{
+  "id": "LM-004",
+  "title": "Design tokens module",
+  "issue": "36",
+  "pr": "38",
+  "size": "M",
+  "started": "2026-12-03T01:35:56.327Z",
+  "closed": "2026-12-03T02:49:24.461Z",
+  "minutes": 73,
+  "agents": [
+    "architect",
+    "tester",
+    "security-reviewer",
+    "reviewer",
+    "implementer"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 9
+  },
+  "tokens": 751989
+}

@@ -1,0 +1,31 @@
+{
+  "id": "LM-023",
+  "title": "Synthetic page renderer for evaluation tests",
+  "issue": "26",
+  "pr": "33",
+  "size": "L",
+  "started": "2026-12-02T22:06:51.929Z",
+  "closed": "2026-12-03T02:49:26.018Z",
+  "minutes": 283,
+  "agents": [
+    "implementer",
+    "architect",
+    "tester",
+    "reviewer",
+    "security-reviewer",
+    "release",
+    "analyst"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 10
+  },
+  "tokens": 2984362
+}

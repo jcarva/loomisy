@@ -1,0 +1,30 @@
+{
+  "id": "LM-018",
+  "title": "Streak, local dates and the clock adapter",
+  "issue": "27",
+  "pr": "39",
+  "size": "M",
+  "started": "2026-12-02T22:07:49.215Z",
+  "closed": "2026-12-03T02:49:25.665Z",
+  "minutes": 282,
+  "agents": [
+    "security-reviewer",
+    "reviewer",
+    "implementer",
+    "release",
+    "tester",
+    "analyst"
+  ],
+  "verifyFirstTry": "FAIL",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 2,
+    "fixed": 2,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 7
+  },
+  "tokens": 1315667
+}
