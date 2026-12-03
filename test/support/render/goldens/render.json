@@ -1,0 +1,85 @@
+{
+  "fixtures": {
+    "blur-and-noise": {
+      "darkPixels": 5728,
+      "height": 566,
+      "inkBBox": [88, 149, 311, 416],
+      "meanLuma": 233.204,
+      "sha256": "a7ffbaa2c58c2b89490ba55cd366a205d7bea29a15b42ac941f5d17ae6511316",
+      "width": 400
+    },
+    "clean-a4-lines": {
+      "darkPixels": 8894,
+      "height": 1600,
+      "inkBBox": [283, 518, 846, 1081],
+      "meanLuma": 234.49,
+      "sha256": "7f65f7b28e6fc19ba20299629e1cde05152548235e0ad40e12cce71b6aa098de",
+      "width": 1131
+    },
+    "erasure": {
+      "darkPixels": 3668,
+      "height": 566,
+      "inkBBox": [89, 150, 310, 415],
+      "meanLuma": 233.283,
+      "sha256": "060e023141166146c2a6da597e30346f1568140f0e099cf21ce5c4b347189dd0",
+      "width": 400
+    },
+    "everything-a4": {
+      "darkPixels": 1008694,
+      "height": 1600,
+      "inkBBox": [0, 0, 1130, 1268],
+      "meanLuma": 197.421,
+      "sha256": "89b2bf9f240f466e4f26d0a115bc770b517e5ad6ff8b1b6439c44fe206e9291c",
+      "width": 1131
+    },
+    "glare-and-hard-shadow": {
+      "darkPixels": 24985,
+      "height": 566,
+      "inkBBox": [89, 150, 399, 564],
+      "meanLuma": 223.641,
+      "sha256": "819da2909cc23f459d10e68a2842de3053438c9726f814287a6fba5d6eb70ab0",
+      "width": 400
+    },
+    "lighting": {
+      "darkPixels": 157519,
+      "height": 566,
+      "inkBBox": [10, 0, 399, 565],
+      "meanLuma": 155.317,
+      "sha256": "ca36ef4fe0c96d8eef479c24a1f2c9cc853abb962978b9533fa4d24ec5153787",
+      "width": 400
+    },
+    "line-edits": {
+      "darkPixels": 3323,
+      "height": 566,
+      "inkBBox": [84, 150, 315, 419],
+      "meanLuma": 233.522,
+      "sha256": "74649204bba857b32033dfccc69b0eb31f525607b56161a12ac0a31d6dd61186",
+      "width": 400
+    },
+    "paper-grain": {
+      "darkPixels": 3917,
+      "height": 566,
+      "inkBBox": [89, 150, 310, 415],
+      "meanLuma": 230.9,
+      "sha256": "92db6ce68e62b2bd050a2b5263b16ca75b22ca187d7906e6816e0036f195bac5",
+      "width": 400
+    },
+    "passes-and-marks": {
+      "darkPixels": 11837,
+      "height": 566,
+      "inkBBox": [88, 91, 311, 416],
+      "meanLuma": 229.437,
+      "sha256": "d28c7aef69e7f967688be74b2f88db949cf56ef4b83301b1c2abb782bbaded5f",
+      "width": 400
+    },
+    "photo-transform": {
+      "darkPixels": 3696,
+      "height": 400,
+      "inkBBox": [167, 101, 413, 322],
+      "meanLuma": 233.36,
+      "sha256": "25b7edce1ee76485e4b0b2decd0a2be319ae116b48e7a3dbb9973734c9de6925",
+      "width": 566
+    }
+  },
+  "rendererVersion": 1
+}
