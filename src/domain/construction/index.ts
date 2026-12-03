@@ -25,6 +25,7 @@ export type {
   FitResult,
   ConstructResult,
   ConstructionStage,
+  ConstructionStep,
   ConstructionLine,
   StageId,
   LineId,
@@ -36,3 +37,4 @@ export { LANDMARK_IDS, REJECTION_REASONS } from './types';
 export { fitConstruction } from './fit';
 export { construct } from './construct';
 export { STAGES, ROLE_WEIGHT } from './stages';
+export { planSteps, STEP_COUNT_MIN, STEP_COUNT_MAX } from './steps';

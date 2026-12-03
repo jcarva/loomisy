@@ -184,3 +184,16 @@ export type ConstructResult =
       readonly model: LoomisModel;
       readonly stages: readonly ConstructionStage[];
     };
+
+export interface ConstructionStep {
+  /** k, 1-based (domain-evaluation R-EV-53 `stepIndex`). */
+  readonly index: number;
+  readonly stageIds: readonly StageId[];
+  /** One per stage, in stage order (R-STEP-3). */
+  readonly titleKeys: readonly string[];
+  readonly instructionKeys: readonly string[];
+  /** Present lines of this step's stages, catalogue order (R-STEP-2). */
+  readonly newLineIds: readonly LineId[];
+  /** Present lines of steps 1..k, catalogue order (R-STEP-2). */
+  readonly targetLineIds: readonly LineId[];
+}

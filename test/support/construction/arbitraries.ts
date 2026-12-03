@@ -65,3 +65,16 @@ export const arbProportions = () =>
       // y_J in [y_K, -t_n] = [-(t_n + t_c), -t_n]
       jaw: { y: -tN - jawFrac * tC, z: zJ },
     }));
+
+/** Clamped-extreme proportions (the other end of the ranges `arbProportions` draws from). */
+export const CLAMPED_PROPORTIONS: {
+  tN: number;
+  tC: number;
+  wC: number;
+  jaw: { y: number; z: number };
+} = {
+  tN: 0.95,
+  tC: 0.4,
+  wC: 0.9,
+  jaw: { y: -1.1, z: -1 / 3 },
+};
