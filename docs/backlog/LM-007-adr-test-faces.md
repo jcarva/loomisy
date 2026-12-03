@@ -1,6 +1,6 @@
 # LM-007 — ADR: test faces source and licence
 
-- **Status:** todo
+- **Status:** in progress (#49)
 - **Type:** adr
 - **Size:** S
 - **Depends on:** —
@@ -27,5 +27,5 @@ Decide where the generated faces used in tests, spikes, calibration and store sc
 
 ## Notes
 
-- **Blocked on the user:** the user has a source to share. The item cannot start until it is provided.
+- The user's own face source is an optional open slot ([ADR-0009](../adr/0009-test-faces.md) §6): if offered, it is checked against the same criteria and added by an amendment. It does not block this item.
 - No real person's face may enter the repo (C-09).
