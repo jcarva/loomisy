@@ -1,6 +1,6 @@
 # Spec: capture (photos in, the drawing record, storage and deletion)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§19). Revised twice after the architect's review before approval. Numeric constants are provisional until the real-paper spike (§18). The related change to `gamification.md` was approved and applied (§20). Amended 2026-12-02 (`capture.howItWorks` length exception in R-CP-60 and AC-CP-39, decided by the user with LM-003).
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§19). Revised twice after the architect's review before approval. Numeric constants are provisional until the real-paper spike (§18). The related change to `gamification.md` was approved and applied (§20). Amended 2026-12-02 (`capture.howItWorks` length exception in R-CP-60 and AC-CP-39, decided by the user with LM-003). Amended 2026-12-02 (R-CP-26 gains the database clean-up after an interrupted delete-all and the gamification reset, with AC-CP-54 and AC-CP-55, from ADR-0006; the §5.1 A4/A5 note, from ADR-0007).
 
 Related: [02-product.md](../02-product.md) (§2.2 steps 1, 4–7, §2.4, P-02, P-03, P-04, P-07, P-08, P-09, P-10, P-11), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-IN-1…6, R-OUT-1…10, OQ-11), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; R-CX-1, AC-CX-13, AC-CX-16), [domain-evaluation.md](domain-evaluation.md) (approved 2026-12-01; R-EV-17, R-EV-38, R-EV-41, R-EV-48, R-EV-49, R-EV-53…R-EV-68, §16, EQ-8, EQ-9, EQ-12, EQ-16), [gamification.md](gamification.md) (approved 2026-12-01; R-GM-3, R-GM-7…R-GM-12, R-GM-14, R-GM-15, R-GM-24, R-GM-26, R-GM-29, R-GM-32, §11), [ADR-0002](../adr/0002-expo-managed-workflow.md), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07, C-08, C-09, C-10, C-12 in [01-context.md](../01-context.md). §15 traces every upstream requirement to the rules here.
 
@@ -100,7 +100,7 @@ A crash between 1 and 2 leaves only an orphan folder, removed at the next start 
 - Stored on the drawing record. It can be changed while the drawing is `created`. From the first pass it is **locked** (and stored in the reference, R-EV-55) until a restart (R-CP-34).
 - Every step photo of a drawing is resampled to the drawing's stored paper size, never to the current default.
 
-*Note:* A4 and A5 share one aspect ratio, so the page looks the same for both; the size matters for physical sizes in messages (evaluation `{size}` in R-EV-37).
+*Note:* A4 and A5 differ in aspect ratio by 0.33 % (1.4143 against 1.4189, because ISO 216 rounds each size to whole millimetres), so their resampled pages differ by 3 px on the short side (1131 and 1128 px, [ADR-0007](../adr/0007-paper-sizes.md) §1) and look almost the same; the size also matters for physical sizes in messages (evaluation `{size}` in R-EV-37).
 
 ### 5.2 Finding and straightening the sheet: decision
 
@@ -179,13 +179,15 @@ After the commit: the pending page file is deleted (R-EV-62) and the superseded 
 
 **R-CP-26. App start sequence.**
 1. **Open the store.** On failure: `STORE_UNAVAILABLE` with "Try again"; no file is touched.
-2. **Load and validate** every record (R-CP-42) and the gamification state (`loadState`, R-GM-32; handling an `'invalid'` gamification state is defined in the storage ADR). Quarantined records count as present.
+   - **Database clean-up after an interrupted delete-all.** Right after the store opened, if the internal setting `dbCleanupPending` is present, the store runs the database clean-up of delete-all ([ADR-0006](../adr/0006-on-device-storage.md) §10, privacy R-PV-16) before step 2. A failure there is logged as a code only (privacy R-PV-12) and the start continues; the next start tries again.
+2. **Load and validate** every record (R-CP-42) and the gamification state (`loadState`, R-GM-32; handling an `'invalid'` gamification state is defined in [ADR-0006](../adr/0006-on-device-storage.md) §7). Quarantined records count as present.
 3. **Clean up** files (R-CP-49), only after steps 1–2 succeeded.
 4. **Show the home screen.** Every write stays disabled until step 6 succeeds (R-CP-40): new drawing (including the face-flow draft), scan, restart, delete, paper change and "delete all data". A drawing with a pending attempt shows "Checking your last photo…".
+   - **Gamification reset, only if step 2 found the state `'invalid'`.** Before step 5, one exclusive transaction through the write queue keeps a copy of the invalid state and resets the state to the initial one ([ADR-0006](../adr/0006-on-device-storage.md) §7). Step 6 then rebuilds the awards from the finished drawings still on the phone and restarts the streak at 0 (gamification R-GM-29 note).
 5. **Recover pending attempts** (R-CP-27), in the background.
 6. **`reconcileAwards(state, finishedDrawings)`** with `{ drawingId, points, N, gamificationVersion, finishedOn }` of every finished record (R-GM-12), in one transaction.
 
-If step 6 (or a recovery transaction) fails, for example with `STORAGE_FULL` or a database error, the app enters a **start-error state**: the home screen shows `capture.start.retry` with "Try again", which re-runs steps 5–6. Writes stay disabled until the retry succeeds, and the user is never left with writes disabled and no message. Reading and viewing still work.
+If the gamification reset, step 6 or a recovery transaction fails, for example with `STORAGE_FULL` or a database error, the app enters a **start-error state**: the home screen shows `capture.start.retry` with "Try again", which re-runs the gamification reset only if it has not committed, then steps 5–6. Writes stay disabled until the retry succeeds, and the user is never left with writes disabled and no message. Reading and viewing still work.
 
 **R-CP-27. Recovery of a pending attempt.** Pending attempts are recovered one at a time, in `submittedAt` order (oldest first, ties by `attemptId`), so streak dates are applied in the order the user submitted them. For each: decode the page file (R-CP-24), run `evaluateStep`, then one exclusive transaction applies `recordResult` and:
 - for a non-finishing pass, the streak update with **reconciliation semantics**, `recordStepPass(state, submittedOn, { reconciling: true })` (an earlier date is ignored, never re-anchored; gamification R-GM-29);
@@ -530,6 +532,8 @@ An iOS photo-library text only if the chosen picker needs one, and the iOS scann
 | AC-CP-51 | The fake scanner adapter reports "not yet downloaded", then "available" after the download | the user starts a new drawing, then retries | First `SCANNER_DOWNLOAD_NEEDED` and a download request to the adapter, no draft created; on retry the flow starts |
 | AC-CP-52 | A finished drawing whose stored construct input the current `construct` rejects (fixture with the yaw limit lowered in a test build) | "Draw this face again" | `REDRAW_REJECTED`; no new record; the landmark adapter is not called. With an accepted input: a new record with a new `drawingId`, construction and rating computed from the stored input, landmark adapter not called |
 | AC-CP-53 | A fake database that fails the `reconcileAwards` transaction once, then succeeds | app start, then "Try again" | The start-error state with `capture.start.retry`; writes disabled; after the retry succeeds, writes are enabled |
+| AC-CP-54 | A database with the setting `dbCleanupPending`; (a) a fake clean-up that succeeds; (b) one that fails | app start | (a) The clean-up runs before any record is loaded, then `dbCleanupPending` is gone. (b) A code is logged, the start continues to the home screen, `dbCleanupPending` stays and the next start runs the clean-up again |
+| AC-CP-55 | A stored gamification state that `loadState` rejects; (a) a fake database that fails the reset transaction once; (b) one that commits the reset, then fails the `reconcileAwards` transaction once | app start, then "Try again" | The start-error state both times. (a) The retry runs the reset, then steps 5–6. (b) The retry does not run the reset again (one row in `gamification_invalid`), only steps 5–6 |
 
 ## 17. Constants (provisional)
 

@@ -1,6 +1,6 @@
 # Spec: domain-construction (the Loomis head construction)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved one by one; open questions decided (§12). Approval notes: §1–3 (2026-12-01; "tilt" in P-02 confirmed as pitch, up/down), §4 (2026-12-01; limit values open until OQ-2, OQ-3, OQ-6), §5 (2026-12-01; the model; numeric values to be tuned once under OQ-9), §6 (2026-12-01; instruction wording open under OQ-12, features under OQ-10), §7 (2026-12-01), §8–9 (2026-12-01), §10 (2026-12-01; AC-12 covers roll, AC-17 scoped to stage texts). Amended 2026-12-02 (draft English texts for the stage title and instruction keys, R-ST-4, and the line names, R-ST-6, approved by the user 2026-12-02 in the text-drafts PR).
+> Status: **approved by the user, 2026-12-01.** All sections approved one by one; open questions decided (§12). Approval notes: §1–3 (2026-12-01; "tilt" in P-02 confirmed as pitch, up/down), §4 (2026-12-01; limit values open until OQ-2, OQ-3, OQ-6), §5 (2026-12-01; the model; numeric values to be tuned once under OQ-9), §6 (2026-12-01; instruction wording open under OQ-12, features under OQ-10), §7 (2026-12-01), §8–9 (2026-12-01), §10 (2026-12-01; AC-12 covers roll, AC-17 scoped to stage texts). Amended 2026-12-02 (draft English texts for the stage title and instruction keys, R-ST-4, and the line names, R-ST-6, approved by the user 2026-12-02 in the text-drafts PR). Amended 2026-12-02 (R-MOD-6 returns the residual with every accepted result, and Appendix C's bound is H − B ≥ 0.539; from the LM-013 review).
 
 Related: [02-product.md](../02-product.md) (P-01, P-02, P-04, P-16), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07–C-09 in [01-context.md](../01-context.md).
 
@@ -191,7 +191,7 @@ The hairline stays canonical, because no common landmark set marks it.
 - The residual is computed with the final model over the pass-1 anchors: `sqrt(Σ wᵢ·|eᵢ|² / Σ wᵢ) / r`, where eᵢ is the pixel distance between a landmark and its projected anchor.
 - The fit fails if the residual is greater than `FIT_MAX_RESIDUAL` (proposed 0.15).
 - The fit also fails if the image direction from L1 to L3 differs by more than `FIT_MAX_AXIS_DEG` (proposed 10°) from the image chord from projected B to projected K.
-- The residual is returned with every result.
+- The residual is returned with every accepted result. A `FIT_FAILED` rejection carries only its reason (R-OUT-1, R-IN-6).
 
 **R-MOD-7. Visibility.**
 
@@ -480,7 +480,7 @@ The gaps are:
 - N − K = t_c cos p;
 - H − B = (2/3) cos p − 0.255 sin p.
 
-At \|p\| ≤ 2°, the last gap differs by at most 1.4 % from the others, which is within 3 %. At \|p\| ≤ 20°, H − B ≥ 0.54 > 0, and the other gaps are positive, so the order in AC-4 holds.
+At \|p\| ≤ 2°, the last gap differs by at most 1.4 % from the others, which is within 3 %. At \|p\| ≤ 20°, H − B ≥ 0.539 > 0 (the minimum, 0.5394, is at \|p\| = 20°), and the other gaps are positive, so the order in AC-4 holds.
 
 ## Sources
 
