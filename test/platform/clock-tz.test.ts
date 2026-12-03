@@ -15,7 +15,8 @@ const ZONE_NAMES: Record<string, string[]> = {
 // so each zone runs in its own child process that starts with TZ set.
 function probe(zone: string, instants: number[]) {
   const out = execFileSync(process.execPath, [PROBE, JSON.stringify(instants)], {
-    env: { PATH: process.env.PATH ?? '', TZ: zone, NODE_NO_WARNINGS: '1' },
+    // NODE_ENV is set only because Expo's global typing makes it required on ProcessEnv.
+    env: { PATH: process.env.PATH ?? '', TZ: zone, NODE_NO_WARNINGS: '1', NODE_ENV: 'test' },
     encoding: 'utf8',
     timeout: 15000,
   });

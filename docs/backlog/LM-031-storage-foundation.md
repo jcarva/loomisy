@@ -1,6 +1,6 @@
 # LM-031 — Storage foundation: database, file store, write queue and settings
 
-- **Status:** todo
+- **Status:** in progress (#35)
 - **Type:** feature
 - **Size:** L
 - **Depends on:** LM-001, LM-008
