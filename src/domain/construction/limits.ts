@@ -11,6 +11,10 @@ export const MIN_FACE_FRACTION = 0.2;
 export const MIN_FACE_PX = 150;
 /** Above this |yaw| the far outline landmark gets weight 0 in the ball fit (R-MOD-4). */
 export const WIDTH_FAR_MAX = 15;
+/** Visibility cut-offs of R-MOD-7 (degrees, inclusive): the far side lines, far ear, far jaw. */
+export const SIDE_FAR_MAX = 5;
+export const EAR_FAR_MAX = 15;
+export const JAW_FAR_MAX = 25;
 export const FIT_MAX_RESIDUAL = 0.15;
 export const FIT_MAX_AXIS_DEG = 10;
 
