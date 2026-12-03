@@ -1,6 +1,6 @@
 # Spec: design-system (tokens, typography, components, style)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review. The user chose style **C "Playful"** and decided the other open questions (§13); C's values in §5 are the app's tokens. The proposals not chosen are kept for the record in Appendix A.
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§13). Revised once after the architect's review. The user chose style **C "Playful"** and decided the other open questions (§13); C's values in §5 are the app's tokens. One open question added on 2026-12-02 from LM-004 (§13 DQ-11). The proposals not chosen are kept for the record in Appendix A.
 
 Related: [02-product.md](../02-product.md) (§2.6, P-06, P-09, P-10, P-13), [product.md](product.md) (approved 2026-12-01; R-PR-10, R-PR-17, R-PR-29, R-PR-36…R-PR-40, R-PR-45, R-PR-47…R-PR-52, R-PR-56, R-PR-70…R-PR-78, PRQ-4, PRQ-7, §17 item 3, AC-PR-17, AC-PR-46…AC-PR-50), [domain-construction.md](domain-construction.md) (approved 2026-12-01; §5, §6, R-OUT-7), [domain-evaluation.md](domain-evaluation.md) (approved 2026-12-01; R-EV-31, R-EV-46, R-EV-66), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01; R-CX-10, CQ-3), [capture.md](capture.md) (approved 2026-12-01; R-CP-17, R-CP-18, R-CP-19, R-CP-22, R-CP-56, §14), [gamification.md](gamification.md) (approved 2026-12-01; R-GM-30, R-GM-37, R-GM-39, R-GM-40), [privacy.md](privacy.md) (approved 2026-12-01; R-PV-39…R-PV-41, §13), [ADR-0002](../adr/0002-expo-managed-workflow.md), constraints C-07…C-10 in [01-context.md](../01-context.md). §11 traces every requirement those specs place on this one.
 
@@ -478,7 +478,11 @@ Each component takes roles from §4, never raw values; each has a story in the c
 | DQ-9 | App icon mark | **The Loomis ball** (R-DS-36), subject to the P-13 trademark check | Shows what the app teaches; ties to the level glyph |
 | DQ-10 | Font files | **Static instances at 400, 600 and 700 by default; variable fonts only with Expo SDK 58+ and Android 10+** (R-DS-20). The original question (A's two families) is moot, since C uses one family | Static files render the same everywhere; variable support is confirmed before use |
 
-No open questions remain in this spec.
+### Open questions
+
+| ID | Question | Raised | Decide before |
+|---|---|---|---|
+| DQ-11 | Three token values are not set yet: the **shadow (elevation) tokens** for levels 1 and 2 (colour, opacity, offset, blur, Android `elevation`; R-DS-24 gives only the intent), the **dark theme's elevated surface colour** (R-DS-24 says "a lighter surface" but names no value or contrast pairs in §5.4), and the **easing curve** for motion (R-DS-25 says "fast start, gentle end" but gives no curve). LM-004 therefore exports only the elevation levels and the durations (R-DS-39; [LM-004 plan](../cycles/LM-004/plan.md) readings R5, R6) | LM-004 (2026-12-02) | The first UI items that need them, LM-042 onward; the LM-042 plan proposes values and the user approves them here |
 
 ## Appendix A. Proposals considered (not normative)
 
