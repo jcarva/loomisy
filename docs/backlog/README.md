@@ -34,9 +34,9 @@ One file per item, `LM-NNN-<slug>.md` ([ADR-0004](../adr/0004-evidence-in-each-p
 | 12 | [LM-002](LM-002-spec-lint-rules.md) | Lint rules required by the specs | chore | M | LM-001 |
 | 13 | [LM-006](LM-006-ci-native-builds.md) | CI: Android build and iOS cloud build (**lead**) | chore | M | LM-005 |
 | 14 | [LM-010](LM-010-spike-scanner.md) | Spike and ADR: ML Kit document scanner (names the reference phone) | spike | L | LM-001 |
-| 15 | [LM-011](LM-011-test-face-fixtures.md) | Generated test-face fixtures | test-data | M | LM-007 |
-| 16 | [LM-012](LM-012-spike-landmarks.md) | Spike and ADR: face landmark library | spike | L | LM-001, LM-007 |
-| 17 | [LM-014](LM-014-construction-stages-lines.md) | Construction: stages, lines and output | feature | L | LM-013, LM-003 |
+| 15 | [LM-011](LM-011-test-face-fixtures.md) | Generated test-face fixtures (first slice: build script and gate images) | test-data | L | LM-007 |
+| 16 | [LM-014](LM-014-construction-stages-lines.md) | Construction: stages, lines and output | feature | L | LM-013, LM-003 |
+| 17 | [LM-012](LM-012-spike-landmarks.md) | Spike and ADR: face landmark library, with the ADR-0009 §5 gate | spike | L | LM-001, LM-007, LM-011 (first slice), LM-014 |
 | 18 | [LM-015](LM-015-construction-step-plan.md) | Construction: step plan | feature | S | LM-014 |
 | 19 | [LM-016](LM-016-complexity-rating.md) | Complexity rating | feature | M | LM-013, LM-003 |
 | 20 | [LM-017](LM-017-points-and-levels.md) | Points, step multiplier and levels | feature | M | LM-016 |
@@ -60,7 +60,7 @@ One file per item, `LM-NNN-<slug>.md` ([ADR-0004](../adr/0004-evidence-in-each-p
 | 38 | [LM-073](LM-073-drawing-transactions-restart.md) | Drawing transactions: drop pending, restart, paper | feature | M | LM-032 |
 | 39 | [LM-033](LM-033-start-sequence-recovery.md) | Start sequence, recovery and the check queue | feature | L | LM-021, LM-073 |
 | 40 | [LM-034](LM-034-delete-and-delete-all.md) | Delete a drawing and delete all data | feature | M | LM-033 |
-| 41 | [LM-035](LM-035-landmark-adapter.md) | Landmark adapter | feature | L | LM-012, LM-014 |
+| 41 | [LM-035](LM-035-landmark-adapter.md) | Landmark adapter | feature | L | LM-011, LM-012, LM-014 |
 | 42 | [LM-036](LM-036-face-photo-flow.md) | Face photo flow and drawing creation | feature | L | LM-016, LM-017, LM-030, LM-032, LM-035, LM-040 |
 | 43 | [LM-074](LM-074-redraw-service.md) | Draw the same face again (service) | feature | S | LM-036 |
 | 44 | [LM-037](LM-037-scanner-and-step-photos.md) | Page scanner adapter and availability probe | feature | M | LM-010, LM-033 |
@@ -104,7 +104,7 @@ One file per item, `LM-NNN-<slug>.md` ([ADR-0004](../adr/0004-evidence-in-each-p
 ## Dependency sketch
 
 ```
-Now:  LM-001 scaffold · LM-070 trademark (user) · LM-008 storage ADR · LM-009 paper ADR · LM-007 faces ADR (user source)
+Now:  LM-001 scaffold · LM-070 trademark (user) · LM-008 storage ADR · LM-009 paper ADR · LM-007 faces ADR
       text-draft spec PR (lead + user) ── before LM-003, LM-014, LM-016
 
 A  construction/scoring:  LM-013 ─ LM-014 ─ LM-015 ─┬─ LM-072 pose sets
@@ -114,7 +114,7 @@ B  streak:                LM-018 ─ LM-019 (+LM-017)
 C  evaluation:            LM-022 + LM-023 core ─ LM-024 ink ─┬─ LM-025 ball (+LM-072) ─ LM-026 reg. ─ LM-027 match ─ LM-028 evaluateStep ─ LM-029 findings
                                                             ├─ LM-058 early paper (+LM-010) ──┘ (gates LM-026, LM-027)
                                                             └─ LM-030 image spike ─ LM-039 port (conditional)
-Spikes:   LM-010 scanner (reference phone) · LM-007 ─ LM-011 fixtures ∥ LM-012 landmarks ─ LM-035 adapter
+Spikes:   LM-010 scanner (reference phone) · LM-007 ─ LM-011 slice 1 ─ LM-012 landmarks (+LM-014) ─ LM-035 adapter (+LM-011 full set)
 Storage:  LM-008 ─ LM-031 ─ LM-032 (+LM-019, LM-020, LM-040) ─ LM-073 ─ LM-033 start (+LM-021) ─ LM-034 delete
 Capture:  LM-035 + LM-032 + LM-030 + LM-040 ─ LM-036 face flow ─ LM-074 redraw
           LM-010 + LM-033 ─ LM-037 scanner/probe ─ LM-075 processing (+LM-021, LM-030) ─ LM-038 checks (+LM-028)
@@ -133,9 +133,9 @@ The WIP limit is **3 open PRs**, docs PRs included. In practice the pace is set 
 
 | When | Items |
 |---|---|
-| **Now** | LM-001, LM-008, LM-009. User tasks in parallel: share the face source (LM-007), create the Expo account and EAS project, the trademark check (LM-070), approve the text-draft spec PR. |
+| **Now** | LM-001, LM-008, LM-009. User tasks in parallel: create the Expo account and EAS project, the trademark check (LM-070), approve the text-draft spec PR. |
 | **After LM-001** | LM-003, LM-013, LM-023 (renderer core); then LM-005, LM-004, LM-022, the rest of LM-002. |
-| **Spikes, as early as slots allow** | LM-010 first (names the reference phone); LM-012 right after LM-007 (LM-011 in parallel); LM-058 after LM-010 and LM-024; LM-030 after LM-024. |
+| **Spikes, as early as slots allow** | LM-010 first (names the reference phone); LM-012 right after LM-011's first slice (the rest of LM-011 in parallel); LM-058 after LM-010 and LM-024; LM-030 after LM-024. |
 | **Priority streams** | A (LM-014 → LM-015 → LM-016 → LM-017 → LM-020 → LM-021, LM-072) and C (LM-024 → LM-025 → … → LM-029). |
 | **When PRs close** | B (LM-018 → LM-019) and storage (LM-031 → LM-040 → LM-032 → LM-073 → LM-033 → LM-034); LM-006. |
 | **UI base, after LM-058** | LM-042 → LM-043, LM-044, LM-045, LM-046. |
@@ -150,7 +150,9 @@ The WIP limit is **3 open PRs**, docs PRs included. In practice the pace is set 
 | Now | — | A free Expo account and the EAS project, **before the first device item** (LM-001's device check, LM-010); later the Expo token as a GitHub secret (LM-006, P-15) |
 | Now | (spec PR) | Approve the text-draft spec PR (stage titles, line names, three product keys); LM-003 then adds only spec-defined keys |
 | Now | LM-070 | Store and trademark check for the name Loomisy |
-| Now | LM-007 | The generated-face source (item is blocked until shared) |
+| Optional | LM-007 | Their own face source, if any: an optional open slot ([ADR-0009](../adr/0009-test-faces.md) §6), added by an ADR amendment; nothing waits for it |
+| Tools | LM-011 | Blender ≥ 4.2 and MPFB 2, if the tier A renders must be made on their machine |
+| Decisions | LM-012 | Accept the ADR-0009 §5 fallback if the gate fails or passes only in part |
 | Every device item | LM-001, LM-010, LM-012, LM-018, LM-030, LM-035…LM-042, LM-048, LM-050, LM-051, LM-055, LM-058, LM-061, LM-071, LM-063 | Run `eas build` and install on their phone (agents never run outward-facing EAS commands) |
 | Spikes | LM-010, LM-012, LM-030 | The reference phone (named in LM-010) for the spike runs |
 | Device checks | LM-018 | V-1/V-2 (time zone and DST) on their phone |
