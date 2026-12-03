@@ -130,3 +130,26 @@ test('T1 and U1: a tester must leave a fresh verdict in the worktree; every agen
   assert.equal(r.record.agentId, 'a1');
   assert.deepEqual(r.record.perModel, {});
 });
+
+test('T1 with parallel cycles: the tester\'s working directory names its cycle; the focus is only the fallback', () => {
+  const { root, wt: wtA } = tmp('feat/5-a', ITEM.replace('LM-001', 'LM-002'), 'LM-002');
+  const wtB = path.join(root, cfg.worktreesDir, 'feat-6-b');
+  fs.mkdirSync(path.join(wtB, 'docs', 'backlog'), { recursive: true });
+  fs.writeFileSync(path.join(wtB, 'docs', 'backlog', 'LM-003-create-app.md'), ITEM.replace('LM-001', 'LM-003'));
+  cyc(root, 'start', 'LM-002', '--issue', '5', '--branch', 'feat/5-a', '--size', 'S');
+  cyc(root, 'start', 'LM-003', '--issue', '6', '--branch', 'feat/6-b', '--size', 'S');
+  for (const id of ['LM-002', 'LM-003']) cyc(root, 'move', id, 'in-progress');
+  fs.utimesSync(ev(wtA, 'LM-002', 'verify.md'), new Date(0), new Date(0));   // A: no fresh verdict
+  fs.writeFileSync(ev(wtB, 'LM-003', 'verify.md'), 'Result: PASS\n');           // B: fresh verdict
+  cyc(root, 'focus', 'LM-002');                                                  // the global focus is A
+  // blocked: a tester working in A's worktree without a verdict
+  const a = evaluateStop({ input: { agent_type: 'tester', cwd: path.join(wtA, 'src') }, root, cfg });
+  assert.equal(a.id, 'LM-002');
+  assert.match(a.block, /\[T1\] record the verification for LM-002/);
+  // allowed: a tester working in B's worktree is judged on B, not on the focused A
+  const b = evaluateStop({ input: { agent_type: 'tester', cwd: wtB }, root, cfg });
+  assert.equal(b.id, 'LM-003');
+  assert.equal(b.block, null);
+  // fallback: a working directory outside every worktree uses the focus
+  assert.equal(evaluateStop({ input: { agent_type: 'tester', cwd: root }, root, cfg }).id, 'LM-002');
+});

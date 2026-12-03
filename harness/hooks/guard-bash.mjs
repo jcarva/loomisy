@@ -130,7 +130,9 @@ function gitConfigRead(args) {
   const { flags, positional } = parseFlags(args, new Set(['--file', '-f', '--blob', '--type', '--default', '--url', '--value']));
   if (!flags.every((f) => CONFIG_READ_FLAGS.has(f.name) || CONFIG_SAFE_FLAGS.has(f.name))) return false; // --add, --unset, --edit, unknown
   if (positional[0] === 'get' || positional[0] === 'list') return true;                           // new syntax
-  if (!flags.some((f) => CONFIG_READ_FLAGS.has(f.name))) return false;                          // implicit get or a set
+  const subcommands = ['set', 'unset', 'rename-section', 'remove-section', 'edit', 'get', 'list'];
+  if (positional.length === 1 && !subcommands.includes(positional[0])) return true;              // implicit get: `git config <key>` (one key reads, two write)
+  if (!flags.some((f) => CONFIG_READ_FLAGS.has(f.name))) return false;                          // a set
   return !['set', 'unset', 'rename-section', 'remove-section', 'edit'].includes(positional[0]);
 }
 
@@ -317,6 +319,8 @@ function roleAllows(role, argv, seg, ctx) {
   };
   if (role === 'read') return readOnly();
   if (role === 'release') {
+    // Sync an unpushed item branch with the default branch before the first push (same narrow rule as builders).
+    if (g && ['merge', 'rebase'].includes(g.sub)) return !Object.keys(ctx.env).length && syncGitOk(g, ctx);
     if (g) return readGitOk(g) || ['add', 'commit', 'push', 'fetch', 'restore', 'reset', 'switch', 'checkout', 'stash'].includes(g.sub);
     if (cmd === 'node') return /harness\/scripts\/(?:gh-write|cycle|worktree)\.mjs$/.test(argv[1] ?? '');
     return readOnly();
@@ -368,8 +372,8 @@ export function evaluateBash({ command, cwd, root, cfg, rules, probe = defaultPr
     for (const seg of splitCommand(raw)) {
       const { env, argv } = commandOf(seg.words);
       if (argv.length && !roleAllows(role, argv, seg, { env, dir, root, cfg, probe })) {
-        const scope = { read: 'read-only commands', release: 'git, gh-write, cycle and worktree scripts', build: 'build/test tools; no commits', test: 'build/test tools and git init in a scratch dir; no commits' }[role];
-        return { rule: 'B8', reason: `"${argv.slice(0, 3).join(' ')}" is outside the ${agentType} role (${scope}; read lookups: git config --get, git ls-remote, gh pr/run reads, gh api GET on allowed repos, per ADR-0005).` };
+        const scope = { read: 'read-only commands', release: 'git (incl. syncing with origin/main inside a worktree), gh-write, cycle and worktree scripts', build: 'build/test tools; no commits', test: 'build/test tools and git init in a scratch dir; no commits' }[role];
+        return { rule: 'B8', reason: `"${argv.slice(0, 3).join(' ')}" is outside the ${agentType} role (${scope}; read lookups: git config <key> or --get, git ls-remote, gh pr/run reads, gh api GET on allowed repos, per ADR-0005).` };
       }
       if (base(argv[0] ?? '') === 'cd') dir = dir == null || SUBST.test(argv[1] ?? '') ? null : path.resolve(dir, argv[1] ?? process.env.HOME ?? '/');
     }

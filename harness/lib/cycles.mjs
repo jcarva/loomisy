@@ -26,6 +26,20 @@ const statePath = (root, id) => path.join(stateDir(root), `${id}.json`);
 const focusPath = (root) => path.join(root, '.claude', 'state', 'focus-cycle');
 
 export const worktreeDir = (root, cfg, branch) => path.join(root, cfg.worktreesDir, dirName(branch));
+
+/** The cycle whose worktree contains `dir` (parallel cycles: an agent's working directory names its cycle), or null. */
+export function cycleForDir(root, cfg, dir) {
+  if (!dir) return null;
+  const abs = path.resolve(dir);
+  for (const id of listStates(root)) {
+    let st;
+    try { st = readState(root, id); } catch { continue; }
+    if (!st.branch) continue;
+    const rel = path.relative(worktreeDir(root, cfg, st.branch), abs);
+    if (rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel))) return id;
+  }
+  return null;
+}
 /** Evidence folder for a cycle inside `dir` (a worktree; defaults to the cycle's own). */
 export const evidenceDir = (dir, id) => path.join(dir, 'docs', 'cycles', id);
 export const cycleEvidence = (root, cfg, st) => evidenceDir(worktreeDir(root, cfg, st.branch), st.id);
