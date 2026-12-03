@@ -1,6 +1,6 @@
 # LM-016 — Complexity rating
 
-- **Status:** todo
+- **Status:** in progress (#45)
 - **Type:** feature
 - **Size:** M
 - **Depends on:** LM-013, LM-003
@@ -21,7 +21,7 @@
 
 ## Acceptance
 
-- AC-CX-1…AC-CX-12, AC-CX-14 (via LM-003), AC-CX-15 (via LM-002), AC-CX-17…AC-CX-21.
+- AC-CX-1…AC-CX-12, AC-CX-14 (via LM-003), AC-CX-15 (via LM-001's domain-purity lint rule), AC-CX-17…AC-CX-21.
 
 ## Notes
 
