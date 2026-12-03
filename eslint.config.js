@@ -167,4 +167,36 @@ module.exports = defineConfig([
       ],
     },
   },
+  {
+    // The design tokens module is plain TypeScript: it imports only files of its own folder
+    // (no react, react-native, expo-*, no @/ alias). Hand-off for LM-002: ESLint replaces a
+    // rule's options per block, so a `no-restricted-imports` block for all of src/** must
+    // compose with this one, not override it.
+    files: ['src/ui/theme/tokens.ts', 'src/ui/theme/color.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!\\./)|(^|/)\\.\\.(/|$)',
+              message: 'The design tokens module imports only from its own folder (R-DS-39).',
+            },
+          ],
+        },
+      ],
+      // Dynamic imports and require() would bypass the import patterns above.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'ImportExpression',
+          message: 'The design tokens module uses static imports only (R-DS-39).',
+        },
+        {
+          selector: "CallExpression[callee.name='require']",
+          message: 'The design tokens module uses static imports only (R-DS-39).',
+        },
+      ],
+    },
+  },
 ]);
