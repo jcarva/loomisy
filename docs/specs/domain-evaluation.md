@@ -1,6 +1,6 @@
 # Spec: domain-evaluation (checking a step from a photo of the paper drawing)
 
-> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§20). Rules are final; numeric constants are provisional until the real-paper spike and calibration (§19). Revised twice after the architect's review before approval. Amended 2026-12-01 (placement output for the result overlay, approved with product.md).
+> Status: **approved by the user, 2026-12-01.** All sections approved; open questions decided (§20). Rules are final; numeric constants are provisional until the real-paper spike and calibration (§19). Revised twice after the architect's review before approval. Amended 2026-12-01 (placement output for the result overlay, approved with product.md). Amended 2026-12-02 (wide marks: R-EV-11 wording and AC-EV-25 (b) and (c) match what disc reconstruction can do, decided by the user in LM-024; the AC-EV-25 (c) joint zone was then narrowed to a disc after review, at the user's decision; the input size check of §5 and a distance-transform reference were added).
 
 Related: [02-product.md](../02-product.md) (§2.2 steps 5–6, §2.4, P-02, P-03, P-04, P-12), [domain-construction.md](domain-construction.md) (approved 2026-12-01; R-STEP-2, R-ST-5, R-OUT-1…10), [gamification.md](gamification.md) (approved 2026-12-01; R-GM-8, R-GM-9, R-GM-13, R-GM-26, R-GM-28), [domain-complexity.md](domain-complexity.md) (approved 2026-12-01), [ADR-0002](../adr/0002-expo-managed-workflow.md), [ADR-0003](../adr/0003-on-device-processing.md), constraints C-07, C-08, C-09, C-12 in [01-context.md](../01-context.md). Camera, paper detection and storage belong to `capture.md` (not written yet); §15 lists what this spec needs from it and from other specs.
 
@@ -95,6 +95,8 @@ A target point q is placed on the page at `H_k(rot(δ) · q)`. Distances are in 
 
 ### 5.2 Rules
 
+**Input size.** Ink extraction accepts only a page of integer size with a long side of at most 1600 px (R-EV-55) and a short side of at least 100 px. A larger or smaller page is a programming error and throws, as for invalid input to `evaluateStep` (R-EV-53).
+
 **R-EV-5. Integer reference pipeline.** Stages R-EV-6 to R-EV-11 are defined in integer arithmetic so every CPU implementation can match bit for bit (R-EV-52):
 - window sums are integers; a mean is `floor((sum + n/2) / n)`;
 - windows at the image edge use **replicate padding** (the nearest edge pixel is repeated);
@@ -121,8 +123,9 @@ A target point q is placed on the page at `H_k(rot(δ) · q)`. Distances are in 
 **R-EV-11. Wide marks.** Solid shading, smudges, hard shadow edges and punch holes are not lines.
 - Width at a skeleton pixel s = `2 · inner(s) − 1` px, where inner(s) is the inner distance (R-EV-4).
 - The page's median stroke width w_med = the median width over all interior skeleton pixels.
-- A skeleton pixel is **wide** when its width > max(`WIDE_REL` · w_med, `WIDE_FLOOR_FRAC` × short side). The test is per skeleton pixel, so a thin stroke that touches a shaded patch keeps its thin part, and joining two marks with a stroke changes nothing (AC-EV-25).
+- A skeleton pixel is **wide** when its width > max(`WIDE_REL` · w_med, `WIDE_FLOOR_FRAC` × short side). The test is per skeleton pixel, so a thin stroke that touches a shaded patch keeps its thin part. A stroke that joins two marks keeps its thin part, and the marks it joins keep theirs; only the removed pixels of the wide part may shift (AC-EV-25).
 - Removed: every wide skeleton pixel, and every ink pixel inside the disc of radius inner(s) around a wide skeleton pixel s (the shape the wide part reconstructs). `wideArea` = the number of removed ink pixels.
+- Discs cannot reach the corners of a solid patch, so a patch's corners can stay as ink. Later stages see them as short marks; LM-058 checks the effect on real paper.
 - Because the threshold follows w_med, a drawing done entirely in thick strokes (for example a 3 mm marker) is kept.
 
 **R-EV-12. Outputs of this stage.** Ink map, skeleton, the outer distance field with its nearest-point index over the **whole page** (needed by the ball search, R-EV-14, and by registration, R-EV-17, which can land anywhere on the page), w_med, `wideArea`, paper level and clipped share.
@@ -519,7 +522,7 @@ The result is JSON-serialisable and holds no page pixels.
 | AC-EV-22 | N = 8, step 1, the ball drawn as an ellipse of aspect 1.1 and of aspect 1.3 (same area as the circle) | step 1 | Scored; `BALL_NOT_FOUND` |
 | AC-EV-23 | N = 8, step 1, the ball drawn as 60 % of a circle | step 1 | Scored; ball coverage 0.63 ± 0.03 (the arc ends earn partial credit); finding `incomplete`; passed = false |
 | AC-EV-24 | N = 3, step 1 (ball, side plane, centre and brow lines), yaw ±45°, pitch ±20° | step 1 | C within 0.02 R and R within 2 % of the true ball |
-| AC-EV-25 | (a) N = 8, step 1, every stroke 3 mm wide on an A4 page; (b) clean render plus a solid shaded patch of 0.5 R × 0.5 R whose corner touches a target line at one point; (c) as (b), plus a thin stroke joining the patch to another line | `evaluateStep` | (a) scored, ≥ 90; (b) the patch is removed (`wideArea` ≥ 90 % of its area), the line's coverage ≥ 0.95, score within ±3 of the clean render; (c) the same ink pixels removed as in (b) |
+| AC-EV-25 | (a) N = 8, step 1, every stroke 3 mm wide on an A4 page; (b) clean render plus a solid shaded patch of 0.5 R × 0.5 R whose corner touches a target line at one point; (c) as (b), plus a thin stroke joining the patch to another line | `evaluateStep` | (a) scored, ≥ 90; (b) the patch is removed (`wideArea` ≥ 75 % of its area), the line's coverage ≥ 0.95, score within ±3 of the clean render; (c) the joining stroke and the other lines keep all their ink pixels outside the joint zone (only the disc of radius `WIDE_FLOOR_FRAC` × short side px centred on the point where the joining stroke meets the patch); removed pixels differ from (b) only inside the patch (including its anti-aliased edge) and the joint zone; score within ±3 of (b) |
 | AC-EV-26 | Clean render where every line is drawn as 3 passes, 0.02 R apart, every N (including N = 3, step 1, the step with the most lines) | every step | Not rejected (in particular not `TOO_MANY_MARKS`); score ≥ 90 |
 | AC-EV-27 | N = 10, step 6 (chin), ball radius 0.25 of the short side; plus a 1 R × 1 R area in the head region of parallel strokes 1.5 px wide at darkness 0.5, spaced 0.016 R (about 4.5 px, so the gaps stay ≥ 3 px and the strokes stay separate) | step 6 | `TOO_MANY_MARKS` |
 | AC-EV-28 | Step k where 20 % and where 50 % of the earlier ink is erased | step k | Registration successful and score within ±3; `PREVIOUS_LINES_NOT_FOUND` |
@@ -624,6 +627,7 @@ Methods are described in this spec's own words; no text or figures are copied.
 - M. van Herk, "A fast algorithm for local minimum and maximum filters on rectangular and octagonal kernels", *Pattern Recognition Letters* 13(7), 1992; J. Gil, M. Werman, "Computing 2-D min, median, and max filters", *IEEE TPAMI* 15(5), 1993.
 - T. Y. Zhang, C. Y. Suen, "A Fast Parallel Algorithm for Thinning Digital Patterns", *Communications of the ACM* 27(3), 1984, doi:10.1145/357994.358023.
 - P. Felzenszwalb, D. Huttenlocher, "Distance Transforms of Sampled Functions", *Theory of Computing* 8, 2012: <https://cs.brown.edu/people/pfelzens/dt/>
+- A. Meijster, J. B. T. M. Roerdink, W. H. Hesselink, "A general algorithm for computing distance transforms in linear time", *Mathematical Morphology and its Applications to Image and Signal Processing*, Kluwer, 2000 (the integer distance field follows this algorithm).
 - H. G. Barrow, J. M. Tenenbaum, R. C. Bolles, H. C. Wolf, "Parametric Correspondence and Chamfer Matching", IJCAI 1977: <https://ijcai.org/proceedings/1977/158>
 - G. Borgefors, "Hierarchical chamfer matching: a parametric edge matching algorithm", *IEEE TPAMI* 10(6), 1988, doi:10.1109/34.9107.
 - D. Huttenlocher, G. Klanderman, W. Rucklidge, "Comparing images using the Hausdorff distance", *IEEE TPAMI* 15(9), 1993 (rank-based partial matching): <https://www.cs.cornell.edu/~dph/hausdorff/hausdorff.html>
