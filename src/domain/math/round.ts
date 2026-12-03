@@ -4,3 +4,9 @@ import { EPS } from './eps';
 export function roundHalfUp(x: number): number {
   return Math.floor(x + 0.5 + EPS);
 }
+
+/** `Math.round(v * scale) / scale` with -0 turned into 0 (construction R-OUT-9, R-CX-12). */
+export function roundTo(v: number, scale: number): number {
+  const rounded = Math.round(v * scale) / scale;
+  return rounded === 0 ? 0 : rounded;
+}
