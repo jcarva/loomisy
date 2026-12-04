@@ -1,6 +1,6 @@
 # LM-007 — ADR: test faces source and licence
 
-- **Status:** in progress (#49)
+- **Status:** done (#49, PR #50)
 - **Type:** adr
 - **Size:** S
 - **Depends on:** —

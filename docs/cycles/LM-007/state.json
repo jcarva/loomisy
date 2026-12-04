@@ -1,0 +1,31 @@
+{
+  "id": "LM-007",
+  "title": "ADR: test faces source and licence",
+  "issue": "49",
+  "pr": "50",
+  "size": "S",
+  "started": "2026-12-03T16:49:05.492Z",
+  "closed": "2026-12-03T18:25:15.998Z",
+  "minutes": 96,
+  "agents": [
+    "architect",
+    "implementer",
+    "analyst",
+    "tester",
+    "security-reviewer",
+    "reviewer",
+    "release"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 2,
+    "fixed": 2,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 16
+  },
+  "tokens": 2034007
+}

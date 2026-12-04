@@ -1,6 +1,6 @@
 # LM-024 — Evaluation: ink extraction
 
-- **Status:** in progress (#37)
+- **Status:** done (#37, PR #43)
 - **Type:** feature
 - **Size:** L
 - **Depends on:** LM-022, LM-023

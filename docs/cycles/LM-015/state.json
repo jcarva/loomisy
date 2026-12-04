@@ -1,0 +1,25 @@
+{
+  "id": "LM-015",
+  "title": "Construction: step plan",
+  "issue": "44",
+  "pr": "52",
+  "size": "S",
+  "started": "2026-12-03T16:33:46.946Z",
+  "closed": "2026-12-03T18:25:16.536Z",
+  "minutes": 111,
+  "agents": [
+    "architect"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 4
+  },
+  "tokens": 107053
+}
