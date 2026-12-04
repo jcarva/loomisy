@@ -1,6 +1,6 @@
 # LM-015 — Construction: step plan
 
-- **Status:** in progress (#44)
+- **Status:** done (#44, PR #52)
 - **Type:** feature
 - **Size:** S
 - **Depends on:** LM-014

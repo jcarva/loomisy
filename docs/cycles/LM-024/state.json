@@ -1,0 +1,31 @@
+{
+  "id": "LM-024",
+  "title": "Evaluation: ink extraction",
+  "issue": "37",
+  "pr": "43",
+  "size": "L",
+  "started": "2026-12-03T01:39:26.374Z",
+  "closed": "2026-12-03T18:25:15.540Z",
+  "minutes": 1006,
+  "agents": [
+    "architect",
+    "implementer",
+    "release",
+    "security-reviewer",
+    "reviewer",
+    "analyst",
+    "tester"
+  ],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 1,
+    "fixed": 1,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 10
+  },
+  "tokens": 1273785
+}

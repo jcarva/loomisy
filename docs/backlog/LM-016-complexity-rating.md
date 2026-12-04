@@ -1,6 +1,6 @@
 # LM-016 — Complexity rating
 
-- **Status:** in progress (#45)
+- **Status:** done (#45, PR #53)
 - **Type:** feature
 - **Size:** M
 - **Depends on:** LM-013, LM-003

@@ -1,0 +1,23 @@
+{
+  "id": "LM-016",
+  "title": "Complexity rating",
+  "issue": "45",
+  "pr": "53",
+  "size": "M",
+  "started": "2026-12-03T16:35:08.924Z",
+  "closed": "2026-12-03T18:25:16.887Z",
+  "minutes": 110,
+  "agents": [],
+  "verifyFirstTry": "PASS",
+  "ciFirstTry": "yes",
+  "fixRounds": 1,
+  "humanCorrections": 0,
+  "findings": {
+    "found": 0,
+    "fixed": 0,
+    "waived": 0,
+    "open": 0,
+    "nonBlocking": 7
+  },
+  "tokens": 0
+}
